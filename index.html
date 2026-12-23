@@ -48,7 +48,7 @@
 
   <section class="card">
     <h2>Buscar trailers novos</h2>
-    <p>Escreve o tema. A busca já pede trailer dublado, em HD e oficial, e corta legendado, react e filme completo.</p>
+    <p>Escreve o tema. A busca já pede trailer dublado, em HD e oficial, e corta legendado, react e filme completo. Cada toque cava mais fundo, então repetir o mesmo tema traz trailers novos.</p>
     <input id="theme" type="text" placeholder="Ex.: anos 80, ficção científica, robôs" autocomplete="off">
     <div class="chips">
       <button class="chip" data-theme="anos 80">anos 80</button>
@@ -77,6 +77,7 @@
     <p class="small">O X tira o trailer da rotação. Fica salvo neste celular, neste navegador.</p>
     <ul id="list"></ul>
   </section>
+  <p class="small" style="text-align:center;margin-top:18px">Versão 2 · busca profunda</p>
 </main>
 
 <script>
@@ -103,6 +104,7 @@ const store = {
 let added = store.get("trailers_added", []);
 let removed = new Set(store.get("trailers_removed", []));
 let titles = store.get("trailers_titles", {});
+let searchDepth = store.get("trailers_search_depth", {});
 
 const $ = id => document.getElementById(id);
 const status = msg => { $("status").innerHTML = msg; };
@@ -126,6 +128,7 @@ function save() {
   store.set("trailers_added", added);
   store.set("trailers_removed", [...removed]);
   store.set("trailers_titles", titles);
+  store.set("trailers_search_depth", searchDepth);
 }
 
 function render() {
@@ -194,10 +197,42 @@ document.querySelectorAll(".chip").forEach(chip => {
   chip.onclick = () => { $("theme").value = chip.dataset.theme; $("theme").focus(); };
 });
 
-function buildQuery(theme) {
-  let clean = theme.trim().replace(/^trailers?\s+(de|do|da|dos|das)\s+/i, "").replace(/^trailers?\s+/i, "");
-  if (!clean) clean = "aventura";
-  return clean + ' trailer dublado HD oficial -legendado -react -análise -crítica -"filme completo" -shorts';
+function cleanTheme(theme) {
+  const clean = theme.trim().replace(/^trailers?\s+(de|do|da|dos|das)\s+/i, "").replace(/^trailers?\s+/i, "");
+  return clean || "aventura";
+}
+
+function buildQueries(theme) {
+  const clean = cleanTheme(theme);
+  const excl = '-legendado -react -análise -crítica -"filme completo" -shorts';
+  const bases = [
+    clean + " trailer dublado HD oficial",
+    clean + " filme trailer oficial dublado português",
+    "trailer dublado " + clean + " HD",
+    clean + " trailer dublado português HD"
+  ];
+  const lower = clean.toLowerCase();
+  if (/(anos 80|década de 80|decada de 80|80s)/.test(lower)) {
+    bases.push(
+      "filme clássico anos 80 trailer dublado HD",
+      "aventura anos 80 trailer dublado",
+      "ficção científica anos 80 trailer dublado",
+      "comédia anos 80 trailer dublado",
+      "filme 1985 trailer dublado",
+      "filme 1987 trailer dublado"
+    );
+  }
+  if (/(anos 90|década de 90|decada de 90|90s)/.test(lower)) {
+    bases.push(
+      "filme clássico anos 90 trailer dublado HD",
+      "aventura anos 90 trailer dublado",
+      "ficção científica anos 90 trailer dublado",
+      "comédia anos 90 trailer dublado",
+      "filme 1995 trailer dublado",
+      "filme 1997 trailer dublado"
+    );
+  }
+  return [...new Set(bases)].map(base => base + " " + excl);
 }
 
 function acceptable(title, seconds) {
@@ -218,7 +253,7 @@ async function fetchJson(url, ms = 7000) {
   } finally { clearTimeout(timer); }
 }
 
-async function searchInvidious(query) {
+async function getInvidiousHosts() {
   const instances = await fetchJson("https://api.invidious.io/instances.json?sort_by=type,health", 8000);
   const hosts = [];
   for (const entry of instances) {
@@ -226,53 +261,114 @@ async function searchInvidious(query) {
     const domain = Array.isArray(entry) ? entry[0] : (info.domain || "");
     if (info && info.type === "https" && info.api && info.cors && domain) hosts.push(domain);
   }
-  for (const host of hosts.slice(0, 6)) {
-    try {
-      const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
-        "&type=video&features=hd&sort_by=relevance&region=BR&hl=pt-BR";
-      const data = await fetchJson(url, 7000);
-      const found = (Array.isArray(data) ? data : [])
-        .filter(v => v.type === "video" && v.videoId && acceptable(v.title, v.lengthSeconds))
-        .map(v => ({ id: v.videoId, title: v.title }));
-      if (found.length) return found;
-    } catch {}
-  }
-  return [];
+  return hosts.slice(0, 6);
 }
 
-async function searchPiped(query) {
-  const bases = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.yt"];
-  for (const base of bases) {
+async function searchInvidiousPage(hosts, query, page, sort) {
+  for (let i = 0; i < hosts.length; i++) {
+    const host = hosts[i];
     try {
-      const data = await fetchJson(base + "/search?q=" + encodeURIComponent(query) + "&filter=videos", 7000);
-      const items = data.items || [];
-      const found = items.map(v => {
-        const m = String(v.url || "").match(/[?&]v=([\w-]{11})/);
-        return m ? { id: m[1], title: v.title || "", seconds: v.duration } : null;
-      }).filter(v => v && acceptable(v.title, v.seconds))
-        .map(v => ({ id: v.id, title: v.title }));
-      if (found.length) return found;
+      const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
+        "&type=video&features=hd&page=" + page + "&sort=" + sort + "&region=BR&hl=pt-BR";
+      const data = await fetchJson(url, 6000);
+      if (!Array.isArray(data)) continue;
+      if (i > 0) { hosts.splice(i, 1); hosts.unshift(host); }
+      return data
+        .filter(v => v.type === "video" && v.videoId && acceptable(v.title, v.lengthSeconds))
+        .map(v => ({ id: v.videoId, title: v.title }));
     } catch {}
   }
-  return [];
+  return null;
+}
+
+async function searchPipedDeep(queries, current, seen, fresh) {
+  const bases = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.yt"];
+  let foundAny = false;
+  for (const base of bases) {
+    let baseWorked = false;
+    for (const query of queries.slice(0, 4)) {
+      if (fresh.length >= 10) break;
+      let nextpage = null;
+      for (let page = 0; page < 4 && fresh.length < 10; page++) {
+        const url = page === 0
+          ? base + "/search?q=" + encodeURIComponent(query) + "&filter=videos"
+          : base + "/nextpage/search?nextpage=" + encodeURIComponent(nextpage) +
+            "&q=" + encodeURIComponent(query) + "&filter=videos";
+        let data;
+        try { data = await fetchJson(url, 6000); baseWorked = true; }
+        catch { break; }
+        const items = data.items || [];
+        for (const v of items) {
+          const m = String(v.url || "").match(/[?&]v=([\w-]{11})/);
+          if (!m || !acceptable(v.title, v.duration)) continue;
+          foundAny = true;
+          if (seen.has(m[1])) continue;
+          seen.add(m[1]);
+          if (!current.has(m[1]) && !removed.has(m[1]) && fresh.length < 10) {
+            fresh.push({ id: m[1], title: v.title || "" });
+          }
+        }
+        nextpage = data.nextpage;
+        if (!nextpage) break;
+      }
+    }
+    if (baseWorked) break;
+  }
+  return foundAny;
+}
+
+async function collectFresh(theme) {
+  const queries = buildQueries(theme);
+  const key = cleanTheme(theme).toLowerCase();
+  const start = searchDepth[key] || 0;
+  const current = new Set(allTrailers().map(t => t.id));
+  const fresh = [];
+  const seen = new Set();
+  let foundAny = false;
+  let attempts = 0;
+  let hosts = [];
+  try { hosts = await getInvidiousHosts(); } catch {}
+
+  for (let i = 0; i < 14 && fresh.length < 10; i++) {
+    const idx = start + i;
+    attempts = i + 1;
+    const query = queries[idx % queries.length];
+    const page = 1 + (Math.floor(idx / queries.length) % 5);
+    const sort = (idx % 3 === 2) ? "views" : "relevance";
+    status("Procurando trailer dublado em HD... tentativa " + (i + 1) + ", página " + page + ".");
+    if (!hosts.length) break;
+    const found = await searchInvidiousPage(hosts, query, page, sort);
+    if (found === null) { hosts = []; break; }
+    if (found.length) foundAny = true;
+    for (const v of found) {
+      if (seen.has(v.id)) continue;
+      seen.add(v.id);
+      if (!current.has(v.id) && !removed.has(v.id) && fresh.length < 10) fresh.push(v);
+    }
+  }
+
+  searchDepth[key] = start + attempts;
+  save();
+
+  if (fresh.length < 10) {
+    status("Cavando mais fundo para achar trailers novos...");
+    if (await searchPipedDeep(queries, current, seen, fresh)) foundAny = true;
+  }
+  return { fresh, foundAny, query: queries[0] };
 }
 
 $("searchBtn").onclick = async () => {
-  const query = buildQuery($("theme").value);
   status("Procurando trailer dublado em HD...");
   $("searchBtn").disabled = true;
   try {
-    let found = await searchInvidious(query);
-    if (!found.length) found = await searchPiped(query);
-    const current = new Set(allTrailers().map(t => t.id));
-    const fresh = found.filter(v => !current.has(v.id) && !removed.has(v.id)).slice(0, 10);
+    const { fresh, foundAny, query } = await collectFresh($("theme").value);
     if (fresh.length) {
       added.push(...fresh);
       fresh.forEach(v => titles[v.id] = v.title);
       save(); render();
       status("Entraram " + fresh.length + " trailers novos na fila. Agora embaralha e assiste.");
-    } else if (found.length) {
-      status("Achei trailers, mas eles já estavam na sua fila. Tenta outro tema.");
+    } else if (foundAny) {
+      status("Cavei várias páginas e mesmo assim só vieram repetidos. Toca de novo que eu continuo de onde parei, ou tenta outro tema.");
     } else {
       status("Não consegui buscar por aqui agora. <a href='#' id='openSearch'>Abrir esta busca no app do YouTube</a>.");
       const link = $("openSearch");
@@ -297,7 +393,7 @@ $("pasteBtn").onclick = () => {
 };
 
 $("resetBtn").onclick = () => {
-  added = []; removed = new Set();
+  added = []; removed = new Set(); searchDepth = {};
   save(); render(); loadTitles();
   status("Lista restaurada.");
 };
