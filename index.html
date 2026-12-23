@@ -50,7 +50,7 @@
 
   <section class="card">
     <h2>Buscar trailers novos</h2>
-    <p>Escreve o tema. A busca pede trailer dublado, <strong>sem exigir HD</strong>: entre os dublados, ela prefere o oficial, canal verificado e a melhor qualidade indicada no título. Corta legendado, react, TVRIP e filme completo, e não repete o mesmo filme. <strong>Anos 80 e anos 90</strong> buscam filme por filme de uma lista da época e conferem o ano antes de entrar.</p>
+    <p>Escreve o tema. A busca pede trailer dublado, <strong>sem exigir HD</strong>: entre os dublados, ela prefere o oficial, canal verificado e a melhor qualidade indicada no título. Corta legendado, react, TVRIP, filme completo e continuação com nome parecido, e não repete o mesmo filme. <strong>Anos 80 e anos 90</strong> têm lista grande de filmes da época e procuram filme por filme, de mais de um jeito, conferindo ano e continuação antes de entrar. Quando não existe trailer dublado do filme antigo, aceita a chamada dublada da Sessão da Tarde ou do TCM.</p>
     <input id="theme" type="text" placeholder="Ex.: anos 80, ficção científica, robôs" autocomplete="off">
     <div class="chips">
       <button class="chip" data-theme="anos 80">anos 80</button>
@@ -88,7 +88,7 @@
     <p class="small">Liberar removidos esquece os filmes bloqueados e recomeça as buscas do início, mantendo a fila atual. Zerar tudo apaga fila, bloqueios e buscas.</p>
     <ul id="list"></ul>
   </section>
-  <p class="small" style="text-align:center;margin-top:18px">Versão 4 · sem exigir HD, prefere oficial e melhor qualidade</p>
+  <p class="small" style="text-align:center;margin-top:18px">Versão 6 · busca do jeito que o trailer antigo aparece</p>
 </main>
 
 <script>
@@ -108,84 +108,158 @@ const RESERVE = [
   { id: "yAZxx8t9zig", title: "Divertida Mente 2 | Trailer Oficial Dublado" }
 ];
 
-// [título em português, ano, título alternativo ou curto, exigir ano no título do trailer]
+// [título em português, ano, título alternativo ou curto, exigir ano do filme no título do trailer]
 const FILMS_80 = [
   ["De Volta para o Futuro",1985,"Back to the Future"],["Os Caça-Fantasmas",1984,"Ghostbusters",true],
   ["Curtindo a Vida Adoidado",1986,"Ferris Bueller"],["E.T. O Extraterrestre",1982,"ET O Extraterrestre"],
-  ["Os Caçadores da Arca Perdida",1981,"Indiana Jones Caçadores da Arca Perdida"],["Gremlins",1984],
-  ["Karatê Kid A Hora da Verdade",1984,"Karatê Kid",true],["Star Trek II A Ira de Khan",1982,"Star Trek 2"],
-  ["Tron Uma Odisseia Eletrônica",1982,"Tron",true],["Labirinto A Magia do Tempo",1986,"Labyrinth",true],
-  ["A Princesa Prometida",1987],["Os Goonies",1985],["Clube dos Cinco",1985,"The Breakfast Club"],
-  ["Os Fantasmas se Divertem",1988,"Beetlejuice"],["Willow Na Terra da Magia",1988,"Willow",true],
+  ["Os Caçadores da Arca Perdida",1981,"Indiana Jones Caçadores da Arca Perdida"],["Gremlins",1984,"",true],
+  ["Karatê Kid A Hora da Verdade",1984,"Karatê Kid",true],["Top Gun Ases Indomáveis",1986,"Top Gun",true],
+  ["Duro de Matar",1988,"",true],["O Exterminador do Futuro",1984,"",true],
+  ["Um Tira da Pesada",1984],["Os Goonies",1985],["Clube dos Cinco",1985,"The Breakfast Club"],
+  ["Os Fantasmas se Divertem",1988,"Beetlejuice",true],["Willow Na Terra da Magia",1988,"Willow",true],
   ["RoboCop O Policial do Futuro",1987,"RoboCop",true],["Mestres do Universo",1987,"He-Man",true],
   ["Batman",1989,"",true],["Indiana Jones e o Templo da Perdição",1984],
-  ["A História Sem Fim",1984],["Um Robô em Curto-Circuito",1986,"Short Circuit"],
+  ["A História Sem Fim",1984,"",true],["Um Robô em Curto-Circuito",1986,"Short Circuit"],
   ["O Voo do Navegador",1986],["Conta Comigo",1986,"Stand By Me"],
+  ["Máquina Mortífera",1987],["O Predador",1987,"",true],
   ["O Império Contra-Ataca",1980,"Star Wars O Império Contra-Ataca"],["O Retorno de Jedi",1983,"Star Wars O Retorno de Jedi"],
+  ["Star Trek II A Ira de Khan",1982,"Star Trek 2"],["Tron Uma Odisseia Eletrônica",1982,"Tron",true],
+  ["Labirinto A Magia do Tempo",1986,"Labyrinth",true],["A Princesa Prometida",1987],
   ["Blade Runner O Caçador de Androides",1982,"Blade Runner"],["Jogos de Guerra",1983],
-  ["Trocando as Bolas",1983],["De Volta para o Futuro II",1989],
+  ["Trocando as Bolas",1983],["De Volta para o Futuro II",1989,"De Volta para o Futuro 2"],
   ["Indiana Jones e a Última Cruzada",1989],["Os Caça-Fantasmas II",1989,"Ghostbusters 2"],
-  ["Querida Encolhi as Crianças",1989],["Bill e Ted Uma Aventura Fantástica",1989,"Bill e Ted"],
+  ["Querida Encolhi as Crianças",1989],["Bill e Ted Uma Aventura Fantástica",1989],
   ["Uma Cilada para Roger Rabbit",1988],["Quero Ser Grande",1988],
-  ["Um Príncipe em Nova York",1988],["Crocodilo Dundee",1986],
+  ["Um Príncipe em Nova York",1988,"",true],["Crocodilo Dundee",1986,"",true],
+  ["Dirty Dancing Ritmo Quente",1987,"Dirty Dancing"],["Footloose Ritmo Louco",1984,"Footloose"],
+  ["Flashdance",1983,"",true],["Os Irmãos Cara de Pau",1980,"Blues Brothers"],
+  ["Férias Frustradas",1983],["A Vingança dos Nerds",1984],
+  ["Tudo por uma Esmeralda",1984],["A Joia do Nilo",1985],
+  ["Os Muppets Conquistam Nova York",1984],["O Caldeirão Mágico",1985],
+  ["A Ratinha Valente",1982],["O Último Unicórnio",1982],
+  ["O Príncipe Guerreiro",1981],["Excalibur",1981,"",true],
+  ["Fúria de Titãs",1981,"",true],["Conan o Bárbaro",1982,"",true],
+  ["O Cristal Encantado",1982],["O Feitiço de Áquila",1985],
+  ["A Lenda",1985,"Legend",true],["O Rapto do Menino Dourado",1986],
+  ["Aventureiros do Bairro Proibido",1986],["As Aventuras do Barão Munchausen",1988,"Barão Munchausen"],
+  ["Sheena Rainha da Selva",1984],["As Minas do Rei Salomão",1985],
+  ["Remo Desarmado e Perigoso",1985],["Milagre na Rua 8",1987],
+  ["Projeto X",1987,"",true],["O Segredo do Abismo",1989],
   ["Star Trek IV A Volta para Casa",1986,"Star Trek 4"],["Star Trek III À Procura de Spock",1984,"Star Trek 3"],
   ["Star Trek V A Última Fronteira",1989,"Star Trek 5"],["O Último Guerreiro das Estrelas",1984],
   ["Exploradores",1985],["Cocoon",1985,"",true],["Viagem Insólita",1987],
   ["Howard o Super-Herói",1986],["Mac e Eu",1988],["Um Robô em Curto-Circuito 2",1988,"Short Circuit 2"],
   ["Duna",1984,"Dune",true],["Flash Gordon",1980,"",true],
-  ["Fúria de Titãs",1981,"",true],["Excalibur",1981,"",true],
-  ["Conan o Bárbaro",1982,"",true],["O Cristal Encantado",1982],
-  ["O Feitiço de Áquila",1985],["A Lenda",1985,"Legend",true],
-  ["O Rapto do Menino Dourado",1986],["As Aventuras do Barão Munchausen",1988,"Barão Munchausen"],
-  ["Sheena Rainha da Selva",1984],["As Minas do Rei Salomão",1985],
-  ["Remo Desarmado e Perigoso",1985],["007 Contra Octopussy",1983,"Octopussy"],
-  ["007 Na Mira dos Assassinos",1985],["007 Marcado para a Morte",1987],
-  ["007 Permissão para Matar",1989],["Superman II A Aventura Continua",1980,"Superman 2"],
-  ["Superman III",1983],["Superman IV Em Busca da Paz",1987,"Superman 4"],
-  ["Supergirl",1984,"",true],["Splash Uma Sereia em Minha Vida",1984],
-  ["Mulher Nota 1000",1985],["Loucademia de Polícia",1984],
-  ["Top Secret Superconfidencial",1984],["Teen Wolf O Garoto do Futuro",1985,"Teen Wolf"],
-  ["Três Amigos",1986],["Manequim A Magia do Amor",1987,"Manequim",true],
-  ["Harry Um Hóspede do Barulho",1987],["Três Solteirões e um Bebê",1987],
-  ["Um Salto para a Felicidade",1987,"Overboard"],["Corra que a Polícia Vem Aí",1988],
-  ["Gêmeos Mórbida Semelhança",1988,"Gêmeos",true],["Um Morto Muito Louco",1989],
-  ["Crocodilo Dundee II",1988],["Tootsie",1982,"",true],
-  ["Apertem os Cintos o Piloto Sumiu",1980],["A Pequena Sereia",1989,"",true],
-  ["Todos os Cães Merecem o Céu",1989],["Annie",1982,"",true],
-  ["Santa Claus O Filme",1985,"Santa Claus",true],["Oliver e Sua Turma",1988],
-  ["Karatê Kid III O Desafio Final",1989,"Karatê Kid 3"],["Conan o Destruidor",1984],
-  ["Elvira A Rainha das Trevas",1988,"Elvira",true],["Popeye",1980,"",true]
+  ["007 Contra Octopussy",1983,"Octopussy"],["007 Na Mira dos Assassinos",1985],
+  ["007 Marcado para a Morte",1987],["007 Permissão para Matar",1989],
+  ["Superman II A Aventura Continua",1980,"Superman 2"],["Superman III",1983],
+  ["Superman IV Em Busca da Paz",1987,"Superman 4"],["Supergirl",1984,"",true],
+  ["Splash Uma Sereia em Minha Vida",1984],["Mulher Nota 1000",1985],
+  ["Loucademia de Polícia",1984],["Top Secret Superconfidencial",1984],
+  ["Teen Wolf O Garoto do Futuro",1985,"Teen Wolf"],["Três Amigos",1986],
+  ["Manequim A Magia do Amor",1987,"Manequim",true],["Harry Um Hóspede do Barulho",1987],
+  ["Três Solteirões e um Bebê",1987],["Um Salto para a Felicidade",1987,"Overboard"],
+  ["Corra que a Polícia Vem Aí",1988],["Gêmeos Mórbida Semelhança",1988,"Gêmeos",true],
+  ["Um Morto Muito Louco",1989],["Crocodilo Dundee II",1988,"Crocodilo Dundee 2"],
+  ["Tootsie",1982,"",true],["Apertem os Cintos o Piloto Sumiu",1980],
+  ["A Pequena Sereia",1989,"",true],["Todos os Cães Merecem o Céu",1989],
+  ["Annie",1982,"",true],["Santa Claus O Filme",1985,"Santa Claus",true],
+  ["Oliver e Sua Turma",1988],["Karatê Kid III O Desafio Final",1989,"Karatê Kid 3"],
+  ["Conan o Destruidor",1984],["Elvira A Rainha das Trevas",1988,"Elvira",true],
+  ["Popeye",1980,"",true],["Fama",1980,"",true],["Xanadu",1980,"",true],
+  ["Fuga para a Vitória",1981],["48 Horas",1982],
+  ["Rambo Programado para Matar",1982,"First Blood"],["O Brinquedo",1982],
+  ["Negócio Arriscado",1983],["O Homem com Dois Cérebros",1983],
+  ["Monty Python O Sentido da Vida",1983],["Amadeus",1984],
+  ["Os Muppets em Nova York",1981],["Férias Frustradas na Europa",1985],
+  ["As Aventuras de Pee-wee",1985,"Pee-wee"],["Transilvânia 6-5000",1985],
+  ["A Garota de Rosa Shocking",1986],["De Volta às Aulas",1986],
+  ["Um Conto Americano",1986],["O Ratinho Detetive",1986],
+  ["Peggy Sue Seu Passado a Espera",1986],["Por Favor Matem Minha Mulher",1986],
+  ["Um Tira da Pesada II",1987,"Um Tira da Pesada 2"],["Máquina Mortífera 2",1989],
+  ["Os Intocáveis",1987],["Bom Dia Vietnã",1987],
+  ["Império do Sol",1987],["Uma Noite de Aventuras",1987],
+  ["Namorada de Aluguel",1987],["Falcão O Campeão dos Campeões",1987],
+  ["O Sobrevivente",1987],["Feitiço da Lua",1987],
+  ["Rain Man",1988],["Uma Secretária de Futuro",1988],
+  ["Os Fantasmas Contra-Atacam",1988],["Um Peixe Chamado Wanda",1988],
+  ["Meu Vizinho Totoro",1988],["Akira",1988,"",true],
+  ["Em Busca do Vale Encantado",1988],["Licença para Dirigir",1988],
+  ["Campo dos Sonhos",1989],["Sociedade dos Poetas Mortos",1989],
+  ["Harry e Sally Feitos um para o Outro",1989],["Olha Quem Está Falando",1989],
+  ["As Aventuras de Milo e Otis",1989],["Férias Frustradas de Natal",1989],
+  ["Ligações Perigosas",1988],["Braddock O Super Comando",1984],["Os Trapalhões e o Mágico de Oróz",1984],["A Princesa Xuxa e os Trapalhões",1989]
 ];
 
 const FILMS_90 = [
-  ["Jurassic Park O Parque dos Dinossauros",1993,"Jurassic Park"],["Homens de Preto",1997,"MIB"],
-  ["O Máskara",1994],["Jumanji",1995,"",true],["Esqueceram de Mim",1990],
+  ["Jurassic Park O Parque dos Dinossauros",1993,"Jurassic Park",true],["Homens de Preto",1997,"MIB",true],
+  ["O Máskara",1994],["Jumanji",1995,"",true],["Esqueceram de Mim",1990,"",true],
   ["Edward Mãos de Tesoura",1990],["De Volta para o Futuro III",1990,"De Volta para o Futuro 3"],
-  ["Star Trek VI A Terra Desconhecida",1991,"Star Trek 6"],["A Família Addams",1991],
-  ["Hook A Volta do Capitão Gancho",1991],["Stargate",1994,"",true],
-  ["Toy Story",1995],["Independence Day",1996],["O Quinto Elemento",1997],
+  ["O Exterminador do Futuro 2 O Julgamento Final",1991,"Exterminador do Futuro 2"],
+  ["Robin Hood O Príncipe dos Ladrões",1991],["A Família Addams",1991,"",true],
+  ["Hook A Volta do Capitão Gancho",1991],["Star Trek VI A Terra Desconhecida",1991,"Star Trek 6"],
+  ["Uma Babá Quase Perfeita",1993],["Toy Story",1995,"",true],
+  ["Independence Day",1996,"",true],["O Quinto Elemento",1997],
   ["A Múmia",1999,"",true],["Matrix",1999,"",true],
-  ["Uma Babá Quase Perfeita",1993],["Apollo 13",1995],
-  ["Babe O Porquinho Atrapalhado",1995],["Twister",1996,"",true],
-  ["Missão Impossível",1996,"",true],["Contato",1997,"",true],
-  ["O Show de Truman",1998],["A Máscara do Zorro",1998],
-  ["Armageddon",1998],["Debi e Loide Dois Idiotas em Apuros",1994,"Debi e Loide"],
-  ["Velocidade Máxima",1994],["True Lies",1994],["Forrest Gump O Contador de Histórias",1994,"Forrest Gump"],
+  ["Apollo 13",1995],["Babe O Porquinho Atrapalhado",1995],
+  ["Twister",1996,"",true],["Missão Impossível",1996,"",true],
+  ["Contato",1997,"",true],["O Show de Truman",1998],
+  ["A Máscara do Zorro",1998],["Armageddon",1998],
+  ["Debi e Loide Dois Idiotas em Apuros",1994,"Debi e Loide",true],
+  ["Velocidade Máxima",1994],["True Lies",1994],
+  ["Forrest Gump O Contador de Histórias",1994,"Forrest Gump"],
   ["Aladdin",1992,"",true],["O Rei Leão",1994,"",true],["A Bela e a Fera",1991,"",true],
   ["Titanic",1997,"",true],["Star Wars Episódio I A Ameaça Fantasma",1999,"A Ameaça Fantasma"],
   ["Ghost Do Outro Lado da Vida",1990],["Uma Linda Mulher",1990],
-  ["Esqueceram de Mim 2 Perdido em Nova York",1992],["O Mundo Perdido Jurassic Park",1997,"Jurassic Park 2"],
+  ["O Vingador do Futuro",1990],["Gremlins 2 A Nova Geração",1990],
+  ["Duro de Matar 2",1990],["Lua de Cristal",1990],
+  ["O Pai da Noiva",1991],["Batman O Retorno",1992],
+  ["Esqueceram de Mim 2 Perdido em Nova York",1992],["Mudança de Hábito",1992],
+  ["O Guarda-Costas",1992],["Perfume de Mulher",1992],
+  ["O Último dos Moicanos",1992],["Stargate",1994,"",true],
+  ["O Fugitivo",1993],["Feitiço do Tempo",1993],
+  ["Sintonia de Amor",1993],["A Família Buscapé",1993],
+  ["Free Willy",1993],["Ace Ventura Um Detetive Diferente",1994,"Ace Ventura",true],
+  ["Maverick",1994,"",true],["Quatro Casamentos e um Funeral",1994],
+  ["Um Sonho de Liberdade",1994],["Os Flintstones O Filme",1994,"Os Flintstones",true],
+  ["Casper O Fantasminha Camarada",1995,"Casper",true],["Coração Valente",1995],
+  ["As Patricinhas de Beverly Hills",1995],["Antes do Amanhecer",1995],
+  ["Space Jam O Jogo do Século",1996,"Space Jam",true],["O Professor Aloprado",1996,"",true],
+  ["O Corcunda de Notre Dame",1996,"",true],["Romeu e Julieta",1996,"",true],
+  ["Jerry Maguire A Grande Virada",1996,"Jerry Maguire"],["101 Dálmatas",1996,"",true],
   ["Star Trek Primeiro Contato",1996],["Star Trek Gerações",1994],
   ["007 Contra GoldenEye",1995,"GoldenEye"],["007 O Amanhã Nunca Morre",1997],
-  ["Batman O Retorno",1992],["Batman Eternamente",1995],
-  ["Os Flintstones O Filme",1994,"Os Flintstones"],["Casper O Fantasminha Camarada",1995,"Casper"],
-  ["Free Willy",1993],["George o Rei da Floresta",1997],
-  ["Mulan",1998,"",true],["Vida de Inseto",1998],["Tarzan",1999,"",true],
-  ["O Príncipe do Egito",1998],["Hércules",1997,"",true],
-  ["101 Dálmatas",1996],["O Sexto Sentido",1999],
+  ["Batman Eternamente",1995],["George o Rei da Floresta",1997],
+  ["A Vida é Bela",1997],["Melhor é Impossível",1997],
+  ["Gênio Indomável",1997],["O Casamento do Meu Melhor Amigo",1997],
+  ["A Outra Face",1997],["Con Air A Rota da Fuga",1997],
+  ["Anastasia",1997,"",true],["Hércules",1997,"",true],
+  ["Mulan",1998,"",true],["Vida de Inseto",1998],
+  ["Operação Cupido",1998],["O Príncipe do Egito",1998],
+  ["FormiguinhaZ",1998],["Shakespeare Apaixonado",1998],
+  ["Tarzan",1999,"",true],["Toy Story 2",1999],
+  ["O Pequeno Stuart Little",1999,"Stuart Little",true],["O Inspetor Bugiganga",1999],
+  ["10 Coisas que Eu Odeio em Você",1999],["Um Lugar Chamado Notting Hill",1999,"Notting Hill"],
+  ["O Sexto Sentido",1999],["O Gigante de Ferro",1999],
   ["Gattaca A Experiência Genética",1997,"Gattaca"],["O Homem Bicentenário",1999],
   ["Esfera",1998,"",true],["Impacto Profundo",1998],
-  ["A Lenda do Cavaleiro Sem Cabeça",1999],["Noiva em Fuga",1999]
+  ["A Lenda do Cavaleiro Sem Cabeça",1999],["Noiva em Fuga",1999],
+  ["O Mundo Perdido Jurassic Park",1997,"Jurassic Park 2"],
+  ["RoboCop 2",1990],["Corra que a Polícia Vem Aí 2",1991],
+  ["Uma Questão de Honra",1992],["Os Imperdoáveis",1992],
+  ["A Lista de Schindler",1993],["O Piano",1993],
+  ["Entrevista com o Vampiro",1994],["O Profissional",1994],
+  ["Os Suspeitos",1995],["Seven Os Sete Crimes Capitais",1995,"Seven",true],
+  ["Fargo",1996,"",true],["O Paciente Inglês",1996],
+  ["Los Angeles Cidade Proibida",1997],["O Resgate do Soldado Ryan",1998],
+  ["Quem Vai Ficar com Mary",1998],["À Espera de um Milagre",1999],
+  ["Clube da Luta",1999],["Magnólia",1999]
+];
+
+const KNOWN_80 = [
+  { id: "WpO5V0FyByc", title: "Curtindo a Vida Adoidado Trailer Dublado", filmTitle: "Curtindo a Vida Adoidado", filmYear: 1986 },
+  { id: "shgHFdIpxEs", title: "Falcão - O Campeão dos Campeões (1987) | Trailer [Dublado/Legendado]", filmTitle: "Falcão O Campeão dos Campeões", filmYear: 1987 },
+  { id: "frpUGTmWZuk", title: "Ligações Perigosas | 1988 l Trailer Dublado", filmTitle: "Ligações Perigosas", filmYear: 1988 }
 ];
 
 const store = {
@@ -223,7 +297,7 @@ function titleKey(title) {
   s = s.replace(/\b\d{1,2} de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/g, " ");
   s = s.replace(/\b(19|20)\d{2}\b/g, " ");
   const drop = ["full hd","trailer oficial","teaser oficial","nos cinemas","em breve","pt br",
-    "trailer","teaser","oficial","dublado","dublada","legendado","legendada","portugues",
+    "trailer","teaser","previa","oficial","dublado","dublada","legendado","legendada","portugues",
     "hd","4k","1080p","720p","480p","360p","original","final","novo trailer","disney","marvel","pixar",
     "warner","universal","sony","paramount","cinemas","estreia"];
   for (const w of drop) s = s.replace(new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b", "g"), " ");
@@ -232,17 +306,15 @@ function titleKey(title) {
 
 function isBadTitle(title) {
   const t = norm(title);
-  return BAD_RE.test(t) || /\b(legendado|legendada|react|filme completo)\b/.test(t);
+  const soLegendado = /\b(legendado|legendada)\b/.test(t) && !/(dublad|dublag)/.test(t);
+  return BAD_RE.test(t) || soLegendado || /\b(react|filme completo)\b/.test(t);
 }
 
-// Versão 4, primeira abertura: libera os filmes que a versão 3 bloqueou
-// quando a lista foi zerada no X, e recomeça as buscas do início.
-// A fila atual não muda.
-if (!store.get("trailers_v4_liberado", false)) {
-  removedKeys = new Set();
+// Versão 6, primeira abertura: recomeça as buscas do início da lista grande.
+// A fila atual e os bloqueios do 🚫 não mudam.
+if (!store.get("trailers_v6_busca", false)) {
   searchDepth = {};
-  store.set("trailers_v4_liberado", true);
-  store.set("trailers_removed_keys", []);
+  store.set("trailers_v6_busca", true);
   store.set("trailers_search_depth", {});
 }
 
@@ -439,32 +511,81 @@ function titleMatchesFilm(title, film) {
   return false;
 }
 
+// Continuação disfarçada: "Um Príncipe em Nova York 2" e
+// "Os Fantasmas Ainda se Divertem: Beetlejuice Beetlejuice" têm as palavras
+// do filme antigo, mas o número, o "ainda" e o nome repetido denunciam.
+function sequelMismatch(title, film) {
+  const t = norm(title);
+  const tokens = t.split(" ").filter(Boolean);
+  const filmText = norm([film[0], film[2]].filter(Boolean).join(" "));
+  const filmTokenSet = new Set(filmText.split(" ").filter(Boolean));
+
+  const sequelWords = ["ainda", "novamente", "sequencia", "legado", "ressurgimento",
+    "apocalipse", "reloaded", "revolutions", "origens", "origem", "geracao"];
+  for (const w of sequelWords) {
+    if (tokens.includes(w) && !filmTokenSet.has(w)) return true;
+  }
+  if (/\bde novo\b/.test(t) && !/\bde novo\b/.test(filmText)) return true;
+  if (/\bo retorno\b/.test(t) && !filmTokenSet.has("retorno")) return true;
+  if (/\ba volta\b/.test(t) && !filmTokenSet.has("volta")) return true;
+
+  const titleNumbers = [];
+  tokens.forEach((w, i) => {
+    if (!/^\d+$/.test(w)) return;
+    const n = Number(w);
+    if (n >= 1900 && n <= 2099) return;
+    if (w === "007") return;
+    if (tokens[i - 1] === "trailer" || tokens[i - 1] === "teaser") return;
+    titleNumbers.push(w);
+  });
+  const filmNumbers = [...filmTokenSet].filter(w => /^\d+$/.test(w) && w !== "007" &&
+    !(Number(w) >= 1900 && Number(w) <= 2099));
+  if (!filmNumbers.length && titleNumbers.length) return true;
+  if (filmNumbers.length && titleNumbers.length &&
+      !titleNumbers.some(n => filmNumbers.includes(n))) return true;
+
+  const counts = {};
+  for (const w of tokens) if (w.length >= 6) counts[w] = (counts[w] || 0) + 1;
+  for (const w of Object.keys(counts)) {
+    if (counts[w] >= 2 && filmTokenSet.has(w)) return true;
+  }
+  return false;
+}
+
 function acceptable(title, seconds, opts = {}) {
   const t = norm(title);
   const author = norm(opts.author || "");
-  if (!/\b(trailer|teaser)\b/.test(t)) return false;
-  const hasDub = /(dublad|dub|pt br|portugues)/.test(t);
+  const isChamada = !!opts.decadeStart && /\bchamada\b/.test(t) &&
+    /(sessao da tarde|tcm|globo|sbt|record|tela quente|cinema em casa|dublad)/.test(t);
+  if (!/\b(trailer|teaser|previa)\b/.test(t) && !isChamada) return false;
+  const hasDub = /(dublad|dublag|dub|pt br|portugues)/.test(t);
   // Canal brasileiro do próprio estúdio com "trailer oficial" costuma ser
   // a versão dublada, mesmo sem a palavra dublado no título.
   const officialBr = /\boficial\b/.test(t) &&
     /(disney|pixar|marvel|warner|universal|paramount|sony|dreamworks|illumination|netflix|prime video)/.test(author) &&
     /\bbrasil\b/.test(author);
-  if (!hasDub && !officialBr) return false;
+  if (!hasDub && !officialBr && !isChamada) return false;
   if (isBadTitle(title)) return false;
   if (/\b(analise|critica|shorts|resumo|explicado|curiosidades|bastidores|making of|entrevista|cena deletada|gameplay|jogo)\b/.test(t)) return false;
-  if (seconds && (seconds < 25 || seconds > 360)) return false;
+  if (seconds && (seconds < (isChamada ? 12 : 25) || seconds > (isChamada ? 240 : 420))) return false;
 
   if (opts.decadeStart) {
     // Trailer de filme antigo não anuncia estreia. Isso corta remake novo
     // com o mesmo nome, tipo o He-Man que entrou na busca anterior.
     if (/\b(nos cinemas|em breve|estreia|remake|reboot|live action|novo filme)\b/.test(t)) return false;
+    if (isChamada) {
+      // A data no título da chamada é o dia da exibição na TV, não o ano do filme.
+      return !opts.film || titleMatchesFilm(title, opts.film);
+    }
     const years = (String(title).match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
     const filmYear = opts.film ? opts.film[1] : 0;
     const inDecade = y => y >= opts.decadeStart && y <= opts.decadeStart + 9;
     if (years.length && !years.includes(filmYear) && years.some(y => !inDecade(y))) return false;
-    // Nome que também é filme novo, tipo Duna, Batman e Aladdin:
-    // só entra se o ano da época estiver escrito no título.
-    if (opts.film && opts.film[3] && !years.some(inDecade)) return false;
+    // Nome que também é filme novo ou continuação, tipo Duna, Batman,
+    // Um Príncipe em Nova York e Beetlejuice: só entra com o ano daquele
+    // filme escrito no título, aceitando um ano de diferença de lançamento.
+    if (opts.film && opts.film[3] && !years.some(y => Math.abs(y - filmYear) <= 1)) return false;
+    if (opts.film && sequelMismatch(title, opts.film)) return false;
     if (opts.film && !titleMatchesFilm(title, opts.film)) return false;
   }
   return true;
@@ -488,6 +609,7 @@ function scoreCandidate(c, opts = {}) {
   if (t.includes("360p") || t.includes("240p")) s -= 5;
   if (/\bvhs/.test(t)) s -= 4;
   if (/\btrailer\b/.test(t)) s += 2;
+  if (/\bchamada\b/.test(t)) s -= 3;
   if (/\bteaser\b/.test(t)) s -= 1;
   if (opts.film) {
     const years = (String(c.title).match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
@@ -517,50 +639,77 @@ async function getInvidiousHosts() {
     const domain = Array.isArray(entry) ? entry[0] : (info.domain || "");
     if (info && info.type === "https" && info.api && info.cors && domain) hosts.push(domain);
   }
-  return hosts.slice(0, 6);
+  return hosts.slice(0, 4);
 }
 
 const PIPED_BASES = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.yt"];
 
-// Devolve a lista crua da busca, ou null se nenhum serviço respondeu.
-// Sem filtro de HD: qualidade vira preferência na escolha, não exigência.
-async function searchRaw(query, page, sort, provider) {
-  if (provider.hosts.length) {
-    for (const host of provider.hosts) {
-      try {
-        const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
-          "&type=video&page=" + page + "&sort=" + sort + "&region=BR&hl=pt-BR";
-        const data = await fetchJson(url, 6000);
-        if (!Array.isArray(data)) continue;
-        return data
-          .filter(v => v.type === "video" && v.videoId)
-          .map(v => ({
-            id: v.videoId, title: v.title || "", seconds: v.lengthSeconds || 0,
-            author: v.author || "", verified: !!v.authorVerified
-          }));
-      } catch {}
-    }
-    provider.hosts = [];
+async function searchInvidious(query, page, sort, provider) {
+  if (!provider.hosts.length) return null;
+  let sawEmpty = false;
+  for (const host of provider.hosts) {
+    try {
+      const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
+        "&type=video&page=" + page + "&sort=" + sort + "&region=BR&hl=pt-BR";
+      const data = await fetchJson(url, 4500);
+      if (!Array.isArray(data)) continue;
+      const mapped = data
+        .filter(v => v.type === "video" && v.videoId)
+        .map(v => ({
+          id: v.videoId, title: v.title || "", seconds: v.lengthSeconds || 0,
+          author: v.author || "", verified: !!v.authorVerified
+        }));
+      if (mapped.length) return mapped;
+      sawEmpty = true;
+    } catch {}
   }
+  if (!sawEmpty) provider.hosts = [];
+  return sawEmpty ? [] : null;
+}
+
+async function searchPiped(query, provider) {
+  if (provider.pipedDown) return null;
   const bases = provider.pipedBase ? [provider.pipedBase] : PIPED_BASES;
+  let sawEmpty = false;
   for (const base of bases) {
     try {
-      const data = await fetchJson(base + "/search?q=" + encodeURIComponent(query) + "&filter=videos", 6000);
-      provider.pipedBase = base;
-      return (data.items || []).map(v => {
+      const data = await fetchJson(base + "/search?q=" + encodeURIComponent(query) + "&filter=videos", 4500);
+      const mapped = (data.items || []).map(v => {
         const m = String(v.url || "").match(/[?&]v=([\w-]{11})/);
         return m ? {
           id: m[1], title: v.title || "", seconds: v.duration || 0,
           author: v.uploaderName || "", verified: !!v.uploaderVerified
         } : null;
       }).filter(Boolean);
+      if (mapped.length) { provider.pipedBase = base; return mapped; }
+      sawEmpty = true;
     } catch {}
   }
-  return null;
+  if (!sawEmpty) provider.pipedDown = true;
+  return sawEmpty ? [] : null;
+}
+
+// Duas fontes de busca. Na primeira consulta de cada filme, junta as duas,
+// porque uma devolve trailer antigo dublado que a outra não mostra.
+// Sem filtro de HD: qualidade vira preferência na escolha, não exigência.
+async function searchRaw(query, page, sort, provider, merge) {
+  let results = [];
+  let anySource = false;
+  const inv = await searchInvidious(query, page, sort, provider);
+  if (inv) { anySource = true; results = inv; }
+  if (page === 1 && (merge || !results.length)) {
+    const pip = await searchPiped(query, provider);
+    if (pip) {
+      anySource = true;
+      const seen = new Set(results.map(r => r.id));
+      for (const r of pip) if (!seen.has(r.id)) results.push(r);
+    }
+  }
+  return anySource ? results : null;
 }
 
 async function makeProvider() {
-  const provider = { hosts: [], pipedBase: null };
+  const provider = { hosts: [], pipedBase: null, pipedDown: false };
   try { provider.hosts = await getInvidiousHosts(); } catch {}
   return provider;
 }
@@ -595,22 +744,41 @@ function filmAlreadyHandled(film, state) {
 }
 
 async function searchFilm(film, decadeStart, provider, state) {
-  const excl = '-legendado -react -"filme completo" -shorts -tvrip';
   const names = [film[0], film[2]].filter(Boolean);
+  const queries = [];
   for (const name of names) {
-    const query = name + " trailer dublado " + film[1] + " " + excl;
-    const raw = await searchRaw(query, 1, "relevance", provider);
-    if (!raw) continue;
-    const opts = { decadeStart, film };
-    const candidates = raw
-      .filter(c => !state.ids.has(c.id) && acceptable(c.title, c.seconds, { ...opts, author: c.author }))
-      .map(c => ({ ...c, score: scoreCandidate(c, opts) }))
-      .sort((a, b) => b.score - a.score);
-    if (candidates.length) {
-      return { id: candidates[0].id, title: candidates[0].title, filmTitle: film[0], filmYear: film[1] };
+    queries.push('"' + name + " (" + film[1] + ')" trailer');
+    queries.push(name + " (" + film[1] + ") trailer dublado");
+    queries.push(name + " trailer dublado");
+  }
+  queries.push(film[0] + " trailer oficial " + film[1]);
+  queries.push(film[0] + " chamada sessao da tarde");
+  queries.push(film[0] + " chamada TCM");
+  const uniqueQueries = [...new Set(queries)];
+  const opts = { decadeStart, film };
+  const found = new Map();
+
+  const collect = raw => {
+    if (!raw) return;
+    for (const c of raw) {
+      if (state.ids.has(c.id) || found.has(c.id)) continue;
+      if (!acceptable(c.title, c.seconds, { ...opts, author: c.author })) continue;
+      found.set(c.id, { ...c, score: scoreCandidate(c, opts) });
+    }
+  };
+
+  for (let i = 0; i < uniqueQueries.length; i++) {
+    collect(await searchRaw(uniqueQueries[i], 1, "relevance", provider, i === 0));
+    if (found.size) break;
+    if (i === 0) {
+      collect(await searchRaw(uniqueQueries[i], 2, "relevance", provider, false));
+      if (found.size) break;
     }
   }
-  return null;
+
+  if (!found.size) return null;
+  const best = [...found.values()].sort((a, b) => b.score - a.score)[0];
+  return { id: best.id, title: best.title, filmTitle: film[0], filmYear: film[1] };
 }
 
 async function collectDecade(decadeStart) {
@@ -623,12 +791,21 @@ async function collectDecade(decadeStart) {
   const state = queueState();
   const fresh = [];
   const freshKeys = new Set();
+  if (decadeStart === 1980) {
+    for (const known of KNOWN_80) {
+      const key = titleKey(known.title);
+      if (state.ids.has(known.id) || removedKeys.has(key)) continue;
+      if (key && state.keys.has(key)) continue;
+      fresh.push(known);
+      if (key) freshKeys.add(key);
+    }
+  }
   let tried = 0;
   const provider = await makeProvider();
 
-  while (fresh.length < 10 && tried < 28) {
+  while (fresh.length < 10 && tried < 42) {
     const batch = [];
-    while (batch.length < 4 && tried + batch.length < 28) {
+    while (batch.length < 6 && tried + batch.length < 42) {
       if (index >= catalog.length) {
         if (!wrapped && startIndex > 0) { index = 0; wrapped = true; }
         else break;
@@ -679,8 +856,8 @@ async function collectGeneral(theme) {
     const page = 1 + (Math.floor(idx / queries.length) % 5);
     const sort = (idx % 4 === 3) ? "views" : "relevance";
     status("Procurando trailer dublado... tentativa " + (i + 1) + ", página " + page + ".");
-    const raw = await searchRaw(query, page, sort, provider);
-    if (!raw) break;
+    const raw = await searchRaw(query, page, sort, provider, i === 0);
+    if (raw === null) break;
     for (const c of raw) {
       if (!acceptable(c.title, c.seconds, { author: c.author })) continue;
       foundAny = true;
@@ -723,7 +900,7 @@ $("searchBtn").onclick = async () => {
       }
     } else if (result.decadeStart) {
       status("Procurei " + result.tried + " filmes dos anos " + String(result.decadeStart).slice(2) +
-        " e nenhum trailer dublado passou na conferência de época. HD não é mais exigido. " +
+        " e nenhum trailer dublado passou na conferência de época e continuação. " +
         "Toca de novo que continuo a lista de filmes, ou toca em Liberar removidos para recomeçar do início.");
     } else if (foundAny) {
       status("Cavei várias páginas e só vieram filmes que já estão na fila ou bloqueados no 🚫. Toca de novo que continuo de onde parei, ou tenta outro tema.");
