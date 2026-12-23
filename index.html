@@ -77,7 +77,7 @@
   <section class="card">
     <h2>Na fila agora</h2>
     <p class="small"><strong>✕</strong> tira da fila, mas o filme pode voltar numa busca. <strong>🚫</strong> é nunca mais aquele filme. Fica salvo neste celular, neste navegador.</p>
-    <button class="secondary" id="cleanupBtn" style="width:100%">🧹 Limpar repetidos, ruins e legendados</button>
+    <button class="secondary" id="cleanupBtn" style="width:100%">🧹 Limpar repetidos, ruins e sem dublado</button>
     <div class="row">
       <button class="secondary" id="releaseBtn">Liberar removidos</button>
       <button class="secondary" id="zeroBtn">Zerar tudo</button>
@@ -88,12 +88,15 @@
     <p class="small">Liberar removidos esquece os filmes bloqueados e recomeça as buscas do início, mantendo a fila atual. Zerar tudo apaga fila, bloqueios e buscas.</p>
     <ul id="list"></ul>
   </section>
-  <p class="small" style="text-align:center;margin-top:18px">Versão 6 · busca do jeito que o trailer antigo aparece</p>
+  <p class="small" style="text-align:center;margin-top:18px">Versão 8 · só entra com dublado no título</p>
 </main>
 
 <script>
-const BASE_IDS = ["AkglAvSTsLg","WpO5V0FyByc","yL65RwsVjA8","ctAiPFTNS9g","Hil8YwE-lc8","OsyVeiW3CZ8","o7GYCOOS1pc","SJjg4ZTkCzk","S8GVQ0Sihxw","29WsOKKJka0","hkNREfPLWAk","FT6yZKrgQ-0","8VN_l57QWyQ","-l8jaZWYkQ0","VSAxskGAtxo","cDNkh5WybZo","_IpFc7KhvHc","1SEO0ZjKQw0","fVzGB_woVCA","1atfXzR5Ft8","5ZWbvfzC4Bc","S2_aWPGZwhs","cEq8HUO6yr8"];
+const BASE_IDS = ["AkglAvSTsLg","WpO5V0FyByc","yL65RwsVjA8","ctAiPFTNS9g","Hil8YwE-lc8","OsyVeiW3CZ8","o7GYCOOS1pc","SJjg4ZTkCzk","S8GVQ0Sihxw","29WsOKKJka0","hkNREfPLWAk","FT6yZKrgQ-0","8VN_l57QWyQ","-l8jaZWYkQ0","VSAxskGAtxo","cDNkh5WybZo","_IpFc7KhvHc","1SEO0ZjKQw0","fVzGB_woVCA","1atfXzR5Ft8","5ZWbvfzC4Bc","cEq8HUO6yr8"];
+const BAD_VERSION_IDS = new Set(["S2_aWPGZwhs"]);
 const RESERVE = [
+  { id: "5UVaA6SGRZA", title: "Guardiões da Galáxia: Volume 3 | Marvel Studios | Trailer Oficial Dublado" },
+  { id: "zC8Vc8rMOdk", title: "JURASSIC WORLD DOMÍNIO | Trailer Dublado Oficial (Universal Pictures) HD" },
   { id: "v82etEmcf7o", title: "Uncharted - Fora do Mapa | Trailer Oficial Dublado" },
   { id: "pjzOZCXs0oo", title: "Ghostbusters: Apocalipse de Gelo | Trailer Oficial Dublado" },
   { id: "TXPkr5HcvBs", title: "Sonic 3: O Filme | Trailer Oficial DUB" },
@@ -350,7 +353,7 @@ function escapeHtml(s) {
 
 function render() {
   const list = allTrailers();
-  const reserveLeft = RESERVE.filter(r => !list.some(t => t.id === r.id) && !removedKeys.has(titleKey(r.title))).length;
+  const reserveLeft = RESERVE.filter(r => !list.some(t => t.id === r.id) && !removed.has(r.id) && !BAD_VERSION_IDS.has(r.id) && !removedKeys.has(titleKey(r.title))).length;
   $("count").textContent = list.length + " trailers na fila. Reserva: " + reserveLeft + ".";
   $("list").innerHTML = list.map(t =>
     "<li><span>" + escapeHtml(t.title || ("Trailer " + t.id)) + "</span>" +
@@ -362,6 +365,7 @@ function render() {
       removed.add(btn.dataset.remove);
       added = added.filter(a => a.id !== btn.dataset.remove);
       save(); render();
+      status("Tirado: esse vídeo específico não volta. O filme pode voltar em outra versão dublada.");
     };
   });
   document.querySelectorAll("[data-ban]").forEach(btn => {
@@ -415,12 +419,12 @@ $("reserveBtn").onclick = () => {
   const currentIds = new Set(allTrailers().map(t => t.id));
   const currentKeys = new Set(allTrailers().map(t => titleKey(t.title)).filter(Boolean));
   const next = RESERVE.filter(r =>
-    !currentIds.has(r.id) &&
+    !currentIds.has(r.id) && !removed.has(r.id) && !BAD_VERSION_IDS.has(r.id) &&
     !currentKeys.has(titleKey(r.title)) && !removedKeys.has(titleKey(r.title))
   ).slice(0, 4);
   if (!next.length) { status("A reserva acabou. Usa a busca por tema."); return; }
   added.push(...next);
-  next.forEach(r => { removed.delete(r.id); titles[r.id] = r.title; });
+  next.forEach(r => { titles[r.id] = r.title; });
   save(); render();
   status("Entraram: " + next.map(r => escapeHtml(r.title.split("|")[0].trim())).join(", ") + ".");
 };
@@ -430,13 +434,23 @@ $("cleanupBtn").onclick = () => {
   const toRemove = [];
   for (const t of allTrailers()) {
     if (!t.title) continue;
-    if (isBadTitle(t.title)) { toRemove.push(t); continue; }
+    if (isBadTitle(t.title) || BAD_VERSION_IDS.has(t.id)) { toRemove.push(t); continue; }
+    const tt = norm(t.title);
+    // Filme depois de 2000 tem versão dublada, então trailer sem dublado
+    // no título sai. Filme antigo com ano no título fica, tipo Top Gun
+    // (1986) oficial, e chamada e abertura também ficam.
+    const anoTitulo = Number((String(t.title).match(/\b(19\d{2}|20\d{2})\b/) || [])[1] || 0);
+    const semDublado = /\b(trailer|teaser)\b/.test(tt) &&
+      !/(dublad|dublag|\bdub\b|pt br|portugues)/.test(tt) &&
+      !/\b(chamada|abertura)\b/.test(tt) &&
+      !(anoTitulo && anoTitulo <= 2000);
+    if (semDublado) { toRemove.push(t); continue; }
     const key = titleKey(t.title);
     if (!key) continue;
     if (seenKeys.has(key)) toRemove.push(t);
     else seenKeys.add(key);
   }
-  if (!toRemove.length) { status("Limpeza feita: nenhum repetido, ruim ou legendado na fila."); return; }
+  if (!toRemove.length) { status("Limpeza feita: nenhum repetido, ruim, legendado ou sem dublado no título na fila."); return; }
   toRemove.forEach(t => removed.add(t.id));
   added = added.filter(a => !removed.has(a.id));
   save(); render();
@@ -559,12 +573,10 @@ function acceptable(title, seconds, opts = {}) {
     /(sessao da tarde|tcm|globo|sbt|record|tela quente|cinema em casa|dublad)/.test(t);
   if (!/\b(trailer|teaser|previa)\b/.test(t) && !isChamada) return false;
   const hasDub = /(dublad|dublag|dub|pt br|portugues)/.test(t);
-  // Canal brasileiro do próprio estúdio com "trailer oficial" costuma ser
-  // a versão dublada, mesmo sem a palavra dublado no título.
-  const officialBr = /\boficial\b/.test(t) &&
-    /(disney|pixar|marvel|warner|universal|paramount|sony|dreamworks|illumination|netflix|prime video)/.test(author) &&
-    /\bbrasil\b/.test(author);
-  if (!hasDub && !officialBr && !isChamada) return false;
+  // "Trailer Oficial" de canal brasileiro não garante dublagem: Jurassic
+  // World e Guardiões da Galáxia entraram assim e estavam legendados.
+  // Agora só entra com dublado escrito no título, chamada é a exceção.
+  if (!hasDub && !isChamada) return false;
   if (isBadTitle(title)) return false;
   if (/\b(analise|critica|shorts|resumo|explicado|curiosidades|bastidores|making of|entrevista|cena deletada|gameplay|jogo)\b/.test(t)) return false;
   if (seconds && (seconds < (isChamada ? 12 : 25) || seconds > (isChamada ? 240 : 420))) return false;
@@ -575,7 +587,14 @@ function acceptable(title, seconds, opts = {}) {
     if (/\b(nos cinemas|em breve|estreia|remake|reboot|live action|novo filme)\b/.test(t)) return false;
     if (isChamada) {
       // A data no título da chamada é o dia da exibição na TV, não o ano do filme.
-      return !opts.film || titleMatchesFilm(title, opts.film);
+      // Mas continuação continua sendo continuação: "Gremlins 2" em chamada
+      // não é o Gremlins de 1984. Tira a data antes de conferir, senão o dia
+      // e o mês, tipo 11/12/1989, parecem número de continuação.
+      if (!opts.film) return true;
+      const semData = String(title)
+        .replace(/\b\d{1,2}[\/.\-]\d{1,2}[\/.\-](?:19|20)\d{2}\b/g, " ")
+        .replace(/\b\d{1,2}[\/.\-](?:19|20)\d{2}\b/g, " ");
+      return titleMatchesFilm(title, opts.film) && !sequelMismatch(semData, opts.film);
     }
     const years = (String(title).match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
     const filmYear = opts.film ? opts.film[1] : 0;
@@ -717,7 +736,7 @@ async function makeProvider() {
 function queueState() {
   const list = allTrailers();
   return {
-    ids: new Set(list.map(t => t.id)),
+    ids: new Set([...list.map(t => t.id), ...removed, ...BAD_VERSION_IDS]),
     keys: new Set(list.map(t => titleKey(t.title)).filter(Boolean))
   };
 }
