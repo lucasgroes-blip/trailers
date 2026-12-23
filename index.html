@@ -28,9 +28,10 @@
   #status { min-height: 24px; color: #ffd479; line-height: 1.45; margin-top: 12px; }
   #count { color: #aeb6c6; margin-top: 12px; }
   ul { list-style: none; padding: 0; margin: 12px 0 0; }
-  li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #232936; }
+  li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #232936; }
   li span { flex: 1; line-height: 1.35; overflow-wrap: anywhere; }
   .remove { padding: 8px 10px; border-radius: 10px; background: #2a2026; color: #ffb4ab; }
+  .ban { padding: 8px 9px; border-radius: 10px; background: #232936; }
   .small { font-size: 14px; color: #8f99ad; line-height: 1.5; }
   a { color: #8db4ff; }
 </style>
@@ -49,7 +50,7 @@
 
   <section class="card">
     <h2>Buscar trailers novos</h2>
-    <p>Escreve o tema. A busca pede trailer dublado em HD, corta legendado, react, TVRIP e filme completo, e não repete o mesmo filme. <strong>Anos 80 e anos 90</strong> buscam filme por filme de uma lista da época e conferem o ano antes de entrar.</p>
+    <p>Escreve o tema. A busca pede trailer dublado, <strong>sem exigir HD</strong>: entre os dublados, ela prefere o oficial, canal verificado e a melhor qualidade indicada no título. Corta legendado, react, TVRIP e filme completo, e não repete o mesmo filme. <strong>Anos 80 e anos 90</strong> buscam filme por filme de uma lista da época e conferem o ano antes de entrar.</p>
     <input id="theme" type="text" placeholder="Ex.: anos 80, ficção científica, robôs" autocomplete="off">
     <div class="chips">
       <button class="chip" data-theme="anos 80">anos 80</button>
@@ -70,17 +71,24 @@
     <input id="paste" type="text" placeholder="Cole o link do YouTube" autocomplete="off">
     <div class="row">
       <button class="secondary" id="pasteBtn">Adicionar este trailer</button>
-      <button class="secondary" id="resetBtn">Restaurar lista</button>
     </div>
   </section>
 
   <section class="card">
     <h2>Na fila agora</h2>
-    <p class="small">O X tira o trailer da rotação e lembra o filme, para ele não voltar em outra busca. Fica salvo neste celular, neste navegador.</p>
+    <p class="small"><strong>✕</strong> tira da fila, mas o filme pode voltar numa busca. <strong>🚫</strong> é nunca mais aquele filme. Fica salvo neste celular, neste navegador.</p>
     <button class="secondary" id="cleanupBtn" style="width:100%">🧹 Limpar repetidos, ruins e legendados</button>
+    <div class="row">
+      <button class="secondary" id="releaseBtn">Liberar removidos</button>
+      <button class="secondary" id="zeroBtn">Zerar tudo</button>
+    </div>
+    <div class="row">
+      <button class="secondary" id="resetBtn">Restaurar lista inicial</button>
+    </div>
+    <p class="small">Liberar removidos esquece os filmes bloqueados e recomeça as buscas do início, mantendo a fila atual. Zerar tudo apaga fila, bloqueios e buscas.</p>
     <ul id="list"></ul>
   </section>
-  <p class="small" style="text-align:center;margin-top:18px">Versão 3 · época conferida, sem repetir filme</p>
+  <p class="small" style="text-align:center;margin-top:18px">Versão 4 · sem exigir HD, prefere oficial e melhor qualidade</p>
 </main>
 
 <script>
@@ -100,12 +108,12 @@ const RESERVE = [
   { id: "yAZxx8t9zig", title: "Divertida Mente 2 | Trailer Oficial Dublado" }
 ];
 
-// [título em português, ano, título alternativo, exigir ano no título do trailer]
+// [título em português, ano, título alternativo ou curto, exigir ano no título do trailer]
 const FILMS_80 = [
   ["De Volta para o Futuro",1985,"Back to the Future"],["Os Caça-Fantasmas",1984,"Ghostbusters",true],
   ["Curtindo a Vida Adoidado",1986,"Ferris Bueller"],["E.T. O Extraterrestre",1982,"ET O Extraterrestre"],
-  ["Os Caçadores da Arca Perdida",1981,"Indiana Jones"],["Gremlins",1984],
-  ["Karatê Kid A Hora da Verdade",1984,"The Karate Kid",true],["Star Trek II A Ira de Khan",1982],
+  ["Os Caçadores da Arca Perdida",1981,"Indiana Jones Caçadores da Arca Perdida"],["Gremlins",1984],
+  ["Karatê Kid A Hora da Verdade",1984,"Karatê Kid",true],["Star Trek II A Ira de Khan",1982,"Star Trek 2"],
   ["Tron Uma Odisseia Eletrônica",1982,"Tron",true],["Labirinto A Magia do Tempo",1986,"Labyrinth",true],
   ["A Princesa Prometida",1987],["Os Goonies",1985],["Clube dos Cinco",1985,"The Breakfast Club"],
   ["Os Fantasmas se Divertem",1988,"Beetlejuice"],["Willow Na Terra da Magia",1988,"Willow",true],
@@ -113,47 +121,47 @@ const FILMS_80 = [
   ["Batman",1989,"",true],["Indiana Jones e o Templo da Perdição",1984],
   ["A História Sem Fim",1984],["Um Robô em Curto-Circuito",1986,"Short Circuit"],
   ["O Voo do Navegador",1986],["Conta Comigo",1986,"Stand By Me"],
-  ["O Império Contra-Ataca",1980,"Star Wars"],["O Retorno de Jedi",1983,"Star Wars"],
+  ["O Império Contra-Ataca",1980,"Star Wars O Império Contra-Ataca"],["O Retorno de Jedi",1983,"Star Wars O Retorno de Jedi"],
   ["Blade Runner O Caçador de Androides",1982,"Blade Runner"],["Jogos de Guerra",1983],
   ["Trocando as Bolas",1983],["De Volta para o Futuro II",1989],
   ["Indiana Jones e a Última Cruzada",1989],["Os Caça-Fantasmas II",1989,"Ghostbusters 2"],
-  ["Querida Encolhi as Crianças",1989],["Bill e Ted Uma Aventura Fantástica",1989],
+  ["Querida Encolhi as Crianças",1989],["Bill e Ted Uma Aventura Fantástica",1989,"Bill e Ted"],
   ["Uma Cilada para Roger Rabbit",1988],["Quero Ser Grande",1988],
   ["Um Príncipe em Nova York",1988],["Crocodilo Dundee",1986],
-  ["Star Trek IV A Volta para Casa",1986],["Star Trek III À Procura de Spock",1984],
-  ["Star Trek V A Última Fronteira",1989],["O Último Guerreiro das Estrelas",1984],
+  ["Star Trek IV A Volta para Casa",1986,"Star Trek 4"],["Star Trek III À Procura de Spock",1984,"Star Trek 3"],
+  ["Star Trek V A Última Fronteira",1989,"Star Trek 5"],["O Último Guerreiro das Estrelas",1984],
   ["Exploradores",1985],["Cocoon",1985,"",true],["Viagem Insólita",1987],
   ["Howard o Super-Herói",1986],["Mac e Eu",1988],["Um Robô em Curto-Circuito 2",1988,"Short Circuit 2"],
   ["Duna",1984,"Dune",true],["Flash Gordon",1980,"",true],
   ["Fúria de Titãs",1981,"",true],["Excalibur",1981,"",true],
   ["Conan o Bárbaro",1982,"",true],["O Cristal Encantado",1982],
   ["O Feitiço de Áquila",1985],["A Lenda",1985,"Legend",true],
-  ["O Rapto do Menino Dourado",1986],["As Aventuras do Barão Munchausen",1988],
+  ["O Rapto do Menino Dourado",1986],["As Aventuras do Barão Munchausen",1988,"Barão Munchausen"],
   ["Sheena Rainha da Selva",1984],["As Minas do Rei Salomão",1985],
   ["Remo Desarmado e Perigoso",1985],["007 Contra Octopussy",1983,"Octopussy"],
   ["007 Na Mira dos Assassinos",1985],["007 Marcado para a Morte",1987],
   ["007 Permissão para Matar",1989],["Superman II A Aventura Continua",1980,"Superman 2"],
-  ["Superman III",1983],["Superman IV Em Busca da Paz",1987],
+  ["Superman III",1983],["Superman IV Em Busca da Paz",1987,"Superman 4"],
   ["Supergirl",1984,"",true],["Splash Uma Sereia em Minha Vida",1984],
   ["Mulher Nota 1000",1985],["Loucademia de Polícia",1984],
-  ["Top Secret Superconfidencial",1984],["Teen Wolf O Garoto do Futuro",1985],
+  ["Top Secret Superconfidencial",1984],["Teen Wolf O Garoto do Futuro",1985,"Teen Wolf"],
   ["Três Amigos",1986],["Manequim A Magia do Amor",1987,"Manequim",true],
   ["Harry Um Hóspede do Barulho",1987],["Três Solteirões e um Bebê",1987],
   ["Um Salto para a Felicidade",1987,"Overboard"],["Corra que a Polícia Vem Aí",1988],
-  ["Gêmeos Mórbida Semelhança",1988],["Um Morto Muito Louco",1989],
+  ["Gêmeos Mórbida Semelhança",1988,"Gêmeos",true],["Um Morto Muito Louco",1989],
   ["Crocodilo Dundee II",1988],["Tootsie",1982,"",true],
   ["Apertem os Cintos o Piloto Sumiu",1980],["A Pequena Sereia",1989,"",true],
   ["Todos os Cães Merecem o Céu",1989],["Annie",1982,"",true],
-  ["Santa Claus O Filme",1985],["Oliver e Sua Turma",1988],
-  ["Karatê Kid III O Desafio Final",1989],["Conan o Destruidor",1984],
+  ["Santa Claus O Filme",1985,"Santa Claus",true],["Oliver e Sua Turma",1988],
+  ["Karatê Kid III O Desafio Final",1989,"Karatê Kid 3"],["Conan o Destruidor",1984],
   ["Elvira A Rainha das Trevas",1988,"Elvira",true],["Popeye",1980,"",true]
 ];
 
 const FILMS_90 = [
   ["Jurassic Park O Parque dos Dinossauros",1993,"Jurassic Park"],["Homens de Preto",1997,"MIB"],
   ["O Máskara",1994],["Jumanji",1995,"",true],["Esqueceram de Mim",1990],
-  ["Edward Mãos de Tesoura",1990],["De Volta para o Futuro III",1990],
-  ["Star Trek VI A Terra Desconhecida",1991],["A Família Addams",1991],
+  ["Edward Mãos de Tesoura",1990],["De Volta para o Futuro III",1990,"De Volta para o Futuro 3"],
+  ["Star Trek VI A Terra Desconhecida",1991,"Star Trek 6"],["A Família Addams",1991],
   ["Hook A Volta do Capitão Gancho",1991],["Stargate",1994,"",true],
   ["Toy Story",1995],["Independence Day",1996],["O Quinto Elemento",1997],
   ["A Múmia",1999,"",true],["Matrix",1999,"",true],
@@ -166,7 +174,7 @@ const FILMS_90 = [
   ["Aladdin",1992,"",true],["O Rei Leão",1994,"",true],["A Bela e a Fera",1991,"",true],
   ["Titanic",1997,"",true],["Star Wars Episódio I A Ameaça Fantasma",1999,"A Ameaça Fantasma"],
   ["Ghost Do Outro Lado da Vida",1990],["Uma Linda Mulher",1990],
-  ["Esqueceram de Mim 2 Perdido em Nova York",1992],["O Mundo Perdido Jurassic Park",1997],
+  ["Esqueceram de Mim 2 Perdido em Nova York",1992],["O Mundo Perdido Jurassic Park",1997,"Jurassic Park 2"],
   ["Star Trek Primeiro Contato",1996],["Star Trek Gerações",1994],
   ["007 Contra GoldenEye",1995,"GoldenEye"],["007 O Amanhã Nunca Morre",1997],
   ["Batman O Retorno",1992],["Batman Eternamente",1995],
@@ -189,11 +197,14 @@ let removed = new Set(store.get("trailers_removed", []));
 let titles = store.get("trailers_titles", {});
 let searchDepth = store.get("trailers_search_depth", {});
 let removedKeys = new Set(store.get("trailers_removed_keys", []));
+let baseOff = store.get("trailers_base_off", false);
 
 const $ = id => document.getElementById(id);
 const status = msg => { $("status").innerHTML = msg; };
 const STOP = new Set(["o","a","os","as","um","uma","uns","umas","de","do","da","dos","das","em","no","na","nos","nas","e","ao","aos","para","com","por","pelo","pela"]);
-const BAD_RE = /\b(tvrip|camrip|hdts|telesync|vhsrip|dvdrip|240p|360p|480p|fanmade|fan made|fake|parodia|homenagem|montagem|amv|edit|trem da alegria|baixa qualidade|gravado da tv|gravacao da tv|tela do cinema|trailer falso|feito por fa|concept trailer)\b/;
+// TVRIP e CAM continuam fora. 480p, DVD e VHS entram só se não houver melhor,
+// porque perdem pontos na escolha do melhor trailer daquele filme.
+const BAD_RE = /\b(tvrip|camrip|hdts|telesync|fanmade|fan made|fake|parodia|homenagem|montagem|amv|edit|trem da alegria|baixa qualidade|gravado da tv|gravacao da tv|tela do cinema|trailer falso|feito por fa|concept trailer)\b/;
 
 function norm(s) {
   let out = String(s || "").toLowerCase().normalize("NFD")
@@ -204,7 +215,7 @@ function norm(s) {
   return out;
 }
 
-// Chave do filme: "Meu Malvado Favorito 3 Trailer 2 HD Dublado" e
+// Chave do filme: "Meu Malvado Favorito 3 Trailer 2 Dublado" e
 // "MEU MALVADO FAVORITO 3 | Trailer #3 (2017) Dublado HD" viram a mesma chave.
 function titleKey(title) {
   let s = " " + norm(title) + " ";
@@ -213,7 +224,7 @@ function titleKey(title) {
   s = s.replace(/\b(19|20)\d{2}\b/g, " ");
   const drop = ["full hd","trailer oficial","teaser oficial","nos cinemas","em breve","pt br",
     "trailer","teaser","oficial","dublado","dublada","legendado","legendada","portugues",
-    "hd","4k","1080p","720p","original","final","novo trailer","disney","marvel","pixar",
+    "hd","4k","1080p","720p","480p","360p","original","final","novo trailer","disney","marvel","pixar",
     "warner","universal","sony","paramount","cinemas","estreia"];
   for (const w of drop) s = s.replace(new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b", "g"), " ");
   return s.split(/\s+/).filter(w => w && !STOP.has(w)).join(" ");
@@ -224,14 +235,24 @@ function isBadTitle(title) {
   return BAD_RE.test(t) || /\b(legendado|legendada|react|filme completo)\b/.test(t);
 }
 
-// Remoções antigas, de antes da versão 3, também viram chave de filme.
-for (const id of removed) if (titles[id]) removedKeys.add(titleKey(titles[id]));
+// Versão 4, primeira abertura: libera os filmes que a versão 3 bloqueou
+// quando a lista foi zerada no X, e recomeça as buscas do início.
+// A fila atual não muda.
+if (!store.get("trailers_v4_liberado", false)) {
+  removedKeys = new Set();
+  searchDepth = {};
+  store.set("trailers_v4_liberado", true);
+  store.set("trailers_removed_keys", []);
+  store.set("trailers_search_depth", {});
+}
 
 function allTrailers() {
   const seen = new Set();
   const out = [];
-  for (const id of BASE_IDS) {
-    if (!removed.has(id) && !seen.has(id)) { seen.add(id); out.push({ id, title: titles[id] || "" }); }
+  if (!baseOff) {
+    for (const id of BASE_IDS) {
+      if (!removed.has(id) && !seen.has(id)) { seen.add(id); out.push({ id, title: titles[id] || "" }); }
+    }
   }
   for (const item of added) {
     if (item && item.id && !removed.has(item.id) && !seen.has(item.id)) {
@@ -248,6 +269,7 @@ function save() {
   store.set("trailers_titles", titles);
   store.set("trailers_search_depth", searchDepth);
   store.set("trailers_removed_keys", [...removedKeys]);
+  store.set("trailers_base_off", baseOff);
 }
 
 function escapeHtml(s) {
@@ -256,19 +278,28 @@ function escapeHtml(s) {
 
 function render() {
   const list = allTrailers();
-  const reserveLeft = RESERVE.filter(r => !list.some(t => t.id === r.id) && !removed.has(r.id)).length;
+  const reserveLeft = RESERVE.filter(r => !list.some(t => t.id === r.id) && !removedKeys.has(titleKey(r.title))).length;
   $("count").textContent = list.length + " trailers na fila. Reserva: " + reserveLeft + ".";
   $("list").innerHTML = list.map(t =>
     "<li><span>" + escapeHtml(t.title || ("Trailer " + t.id)) + "</span>" +
-    "<button class='remove' data-remove='" + t.id + "' aria-label='Tirar da lista'>✕</button></li>"
+    "<button class='ban' data-ban='" + t.id + "' aria-label='Nunca mais este filme' title='Nunca mais este filme'>🚫</button>" +
+    "<button class='remove' data-remove='" + t.id + "' aria-label='Tirar da lista' title='Tirar da fila'>✕</button></li>"
   ).join("");
   document.querySelectorAll("[data-remove]").forEach(btn => {
     btn.onclick = () => {
-      const item = allTrailers().find(t => t.id === btn.dataset.remove);
       removed.add(btn.dataset.remove);
-      if (item && item.title) removedKeys.add(titleKey(item.title));
       added = added.filter(a => a.id !== btn.dataset.remove);
       save(); render();
+    };
+  });
+  document.querySelectorAll("[data-ban]").forEach(btn => {
+    btn.onclick = () => {
+      const item = allTrailers().find(t => t.id === btn.dataset.ban);
+      removed.add(btn.dataset.ban);
+      if (item && item.title) removedKeys.add(titleKey(item.title));
+      added = added.filter(a => a.id !== btn.dataset.ban);
+      save(); render();
+      status("Bloqueado: esse filme não volta nas buscas. Para desfazer, usa Liberar removidos.");
     };
   });
 }
@@ -298,7 +329,7 @@ function openInYouTubeApp(url) {
 }
 
 $("shuffleBtn").onclick = () => {
-  if (!allTrailers().length) { status("A fila está vazia. Restaura a lista ou adiciona trailers."); return; }
+  if (!allTrailers().length) { status("A fila está vazia. Busca um tema, usa a reserva ou restaura a lista inicial."); return; }
   openInYouTubeApp(queueUrl());
 };
 
@@ -312,12 +343,12 @@ $("reserveBtn").onclick = () => {
   const currentIds = new Set(allTrailers().map(t => t.id));
   const currentKeys = new Set(allTrailers().map(t => titleKey(t.title)).filter(Boolean));
   const next = RESERVE.filter(r =>
-    !currentIds.has(r.id) && !removed.has(r.id) &&
+    !currentIds.has(r.id) &&
     !currentKeys.has(titleKey(r.title)) && !removedKeys.has(titleKey(r.title))
   ).slice(0, 4);
   if (!next.length) { status("A reserva acabou. Usa a busca por tema."); return; }
   added.push(...next);
-  next.forEach(r => titles[r.id] = r.title);
+  next.forEach(r => { removed.delete(r.id); titles[r.id] = r.title; });
   save(); render();
   status("Entraram: " + next.map(r => escapeHtml(r.title.split("|")[0].trim())).join(", ") + ".");
 };
@@ -342,6 +373,26 @@ $("cleanupBtn").onclick = () => {
     (toRemove.length > 5 ? "<br>e mais " + (toRemove.length - 5) + "." : ""));
 };
 
+$("releaseBtn").onclick = () => {
+  removedKeys = new Set();
+  searchDepth = {};
+  save(); render();
+  status("Removidos liberados. As buscas recomeçam do início e podem repetir filmes que você tirou da fila. A fila atual ficou como está.");
+};
+
+$("zeroBtn").onclick = () => {
+  if (!confirm("Zerar a fila, os bloqueios e o ponto onde as buscas pararam?")) return;
+  added = []; removed = new Set(); removedKeys = new Set(); searchDepth = {}; baseOff = true;
+  save(); render();
+  status("Tudo zerado. Busca um tema para recomeçar, por exemplo anos 80.");
+};
+
+$("resetBtn").onclick = () => {
+  added = []; removed = new Set(); removedKeys = new Set(); searchDepth = {}; baseOff = false;
+  save(); render(); loadTitles();
+  status("Lista inicial restaurada.");
+};
+
 document.querySelectorAll(".chip").forEach(chip => {
   chip.onclick = () => { $("theme").value = chip.dataset.theme; $("theme").focus(); };
 });
@@ -362,10 +413,10 @@ function buildQueries(theme) {
   const clean = cleanTheme(theme);
   const excl = '-legendado -react -análise -crítica -"filme completo" -shorts -tvrip';
   const bases = [
-    clean + " trailer dublado HD oficial",
+    clean + " trailer dublado oficial",
     clean + " filme trailer oficial dublado português",
-    "trailer dublado " + clean + " HD",
-    clean + " trailer dublado português HD"
+    "trailer dublado " + clean,
+    clean + " trailer dublado português"
   ];
   return [...new Set(bases)].map(base => base + " " + excl);
 }
@@ -390,11 +441,18 @@ function titleMatchesFilm(title, film) {
 
 function acceptable(title, seconds, opts = {}) {
   const t = norm(title);
+  const author = norm(opts.author || "");
   if (!/\b(trailer|teaser)\b/.test(t)) return false;
-  if (!/(dublad|dub|pt br|portugues)/.test(t)) return false;
+  const hasDub = /(dublad|dub|pt br|portugues)/.test(t);
+  // Canal brasileiro do próprio estúdio com "trailer oficial" costuma ser
+  // a versão dublada, mesmo sem a palavra dublado no título.
+  const officialBr = /\boficial\b/.test(t) &&
+    /(disney|pixar|marvel|warner|universal|paramount|sony|dreamworks|illumination|netflix|prime video)/.test(author) &&
+    /\bbrasil\b/.test(author);
+  if (!hasDub && !officialBr) return false;
   if (isBadTitle(title)) return false;
   if (/\b(analise|critica|shorts|resumo|explicado|curiosidades|bastidores|making of|entrevista|cena deletada|gameplay|jogo)\b/.test(t)) return false;
-  if (seconds && (seconds < 40 || seconds > 300)) return false;
+  if (seconds && (seconds < 25 || seconds > 360)) return false;
 
   if (opts.decadeStart) {
     // Trailer de filme antigo não anuncia estreia. Isso corta remake novo
@@ -412,21 +470,32 @@ function acceptable(title, seconds, opts = {}) {
   return true;
 }
 
+// Não exige qualidade: só ordena. Oficial e canal do estúdio primeiro,
+// depois a melhor qualidade indicada no título.
 function scoreCandidate(c, opts = {}) {
   const t = norm(c.title);
+  const author = norm(c.author || "");
   let s = 0;
-  if (/\boficial\b/.test(t)) s += 3;
-  if (/\bfull hd\b/.test(t) || t.includes("1080p")) s += 3;
-  else if (/\bhd\b/.test(t) || t.includes("720p")) s += 2;
+  if (/\boficial\b/.test(t)) s += 6;
+  if (/(disney|pixar|marvel|warner|universal|paramount|sony|dreamworks|illumination|netflix|prime video|lucasfilm|columbia|mgm|hbo)/.test(author) || /\bmax\b/.test(author)) s += 6;
+  if (c.verified) s += 4;
+  if (/\b4k\b/.test(t) || t.includes("2160p")) s += 5;
+  else if (/\bfull hd\b/.test(t) || t.includes("1080p")) s += 4;
+  else if (/\bhd\b/.test(t) || t.includes("720p")) s += 3;
+  if (/\bremaster/.test(t)) s += 2;
+  if (t.includes("dvdrip")) s -= 1;
+  if (t.includes("480p")) s -= 3;
+  if (t.includes("360p") || t.includes("240p")) s -= 5;
+  if (/\bvhs/.test(t)) s -= 4;
   if (/\btrailer\b/.test(t)) s += 2;
   if (/\bteaser\b/.test(t)) s -= 1;
-  if (/\bremaster/.test(t)) s += 1;
   if (opts.film) {
     const years = (String(c.title).match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
     if (years.includes(opts.film[1])) s += 5;
   }
   if (c.seconds >= 60 && c.seconds <= 190) s += 1;
   if (c.seconds > 240) s -= 2;
+  if (c.seconds && c.seconds < 40) s -= 1;
   return s;
 }
 
@@ -454,17 +523,21 @@ async function getInvidiousHosts() {
 const PIPED_BASES = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.yt"];
 
 // Devolve a lista crua da busca, ou null se nenhum serviço respondeu.
+// Sem filtro de HD: qualidade vira preferência na escolha, não exigência.
 async function searchRaw(query, page, sort, provider) {
   if (provider.hosts.length) {
     for (const host of provider.hosts) {
       try {
         const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
-          "&type=video&features=hd&page=" + page + "&sort=" + sort + "&region=BR&hl=pt-BR";
+          "&type=video&page=" + page + "&sort=" + sort + "&region=BR&hl=pt-BR";
         const data = await fetchJson(url, 6000);
         if (!Array.isArray(data)) continue;
         return data
           .filter(v => v.type === "video" && v.videoId)
-          .map(v => ({ id: v.videoId, title: v.title || "", seconds: v.lengthSeconds || 0 }));
+          .map(v => ({
+            id: v.videoId, title: v.title || "", seconds: v.lengthSeconds || 0,
+            author: v.author || "", verified: !!v.authorVerified
+          }));
       } catch {}
     }
     provider.hosts = [];
@@ -476,7 +549,10 @@ async function searchRaw(query, page, sort, provider) {
       provider.pipedBase = base;
       return (data.items || []).map(v => {
         const m = String(v.url || "").match(/[?&]v=([\w-]{11})/);
-        return m ? { id: m[1], title: v.title || "", seconds: v.duration || 0 } : null;
+        return m ? {
+          id: m[1], title: v.title || "", seconds: v.duration || 0,
+          author: v.uploaderName || "", verified: !!v.uploaderVerified
+        } : null;
       }).filter(Boolean);
     } catch {}
   }
@@ -497,29 +573,37 @@ function queueState() {
   };
 }
 
+// A fila ter "De Volta para o Futuro 3" não bloqueia o primeiro filme:
+// o número da continuação precisa bater.
+function keyMatchesFilm(queueKey, filmKey) {
+  if (!queueKey || !filmKey) return false;
+  if (queueKey === filmKey) return true;
+  const q = queueKey.split(" ");
+  const f = filmKey.split(" ");
+  if (!f.every(w => q.includes(w))) return false;
+  const qNums = q.filter(w => /^\d+$/.test(w)).join(",");
+  const fNums = f.filter(w => /^\d+$/.test(w)).join(",");
+  return qNums === fNums;
+}
+
 function filmAlreadyHandled(film, state) {
   const key = titleKey(film[0]);
   if (!key) return false;
-  if (removedKeys.has(key)) return true;
-  for (const k of state.keys) {
-    if (k === key || (" " + k + " ").includes(" " + key + " ")) return true;
-  }
-  for (const k of removedKeys) {
-    if (k === key || (" " + k + " ").includes(" " + key + " ")) return true;
-  }
+  for (const k of state.keys) if (keyMatchesFilm(k, key)) return true;
+  for (const k of removedKeys) if (keyMatchesFilm(k, key)) return true;
   return false;
 }
 
-async function searchFilm(film, decadeStart, provider) {
+async function searchFilm(film, decadeStart, provider, state) {
   const excl = '-legendado -react -"filme completo" -shorts -tvrip';
   const names = [film[0], film[2]].filter(Boolean);
   for (const name of names) {
-    const query = '"' + name + '" ' + film[1] + " trailer dublado HD " + excl;
+    const query = name + " trailer dublado " + film[1] + " " + excl;
     const raw = await searchRaw(query, 1, "relevance", provider);
     if (!raw) continue;
     const opts = { decadeStart, film };
     const candidates = raw
-      .filter(c => acceptable(c.title, c.seconds, opts))
+      .filter(c => !state.ids.has(c.id) && acceptable(c.title, c.seconds, { ...opts, author: c.author }))
       .map(c => ({ ...c, score: scoreCandidate(c, opts) }))
       .sort((a, b) => b.score - a.score);
     if (candidates.length) {
@@ -542,9 +626,9 @@ async function collectDecade(decadeStart) {
   let tried = 0;
   const provider = await makeProvider();
 
-  while (fresh.length < 10 && tried < 32) {
+  while (fresh.length < 10 && tried < 28) {
     const batch = [];
-    while (batch.length < 4 && tried + batch.length < 32) {
+    while (batch.length < 4 && tried + batch.length < 28) {
       if (index >= catalog.length) {
         if (!wrapped && startIndex > 0) { index = 0; wrapped = true; }
         else break;
@@ -557,13 +641,13 @@ async function collectDecade(decadeStart) {
 
     status("Procurando anos " + String(decadeStart).slice(2) + " de verdade: " +
       batch.map(f => escapeHtml(f[0]) + " (" + f[1] + ")").join(", ") + "...");
-    const results = await Promise.all(batch.map(film => searchFilm(film, decadeStart, provider)));
+    const results = await Promise.all(batch.map(film => searchFilm(film, decadeStart, provider, state)));
     tried += batch.length;
 
     for (const r of results) {
       if (!r) continue;
       const key = titleKey(r.title);
-      if (state.ids.has(r.id) || removed.has(r.id)) continue;
+      if (state.ids.has(r.id)) continue;
       if (key && (state.keys.has(key) || freshKeys.has(key) || removedKeys.has(key))) continue;
       fresh.push(r);
       if (key) freshKeys.add(key);
@@ -574,7 +658,7 @@ async function collectDecade(decadeStart) {
   save();
   return {
     fresh, foundAny: fresh.length > 0, tried, decadeStart,
-    query: "anos " + String(decadeStart).slice(2) + " trailer dublado HD"
+    query: "anos " + String(decadeStart).slice(2) + " trailer dublado"
   };
 }
 
@@ -594,13 +678,13 @@ async function collectGeneral(theme) {
     const query = queries[idx % queries.length];
     const page = 1 + (Math.floor(idx / queries.length) % 5);
     const sort = (idx % 4 === 3) ? "views" : "relevance";
-    status("Procurando trailer dublado em HD... tentativa " + (i + 1) + ", página " + page + ".");
+    status("Procurando trailer dublado... tentativa " + (i + 1) + ", página " + page + ".");
     const raw = await searchRaw(query, page, sort, provider);
     if (!raw) break;
     for (const c of raw) {
-      if (!acceptable(c.title, c.seconds)) continue;
+      if (!acceptable(c.title, c.seconds, { author: c.author })) continue;
       foundAny = true;
-      if (state.ids.has(c.id) || removed.has(c.id)) continue;
+      if (state.ids.has(c.id)) continue;
       const filmKey = titleKey(c.title);
       if (!filmKey || state.keys.has(filmKey) || removedKeys.has(filmKey)) continue;
       const scored = { ...c, score: scoreCandidate(c) };
@@ -621,14 +705,14 @@ async function collectFresh(theme) {
 
 $("searchBtn").onclick = async () => {
   const theme = $("theme").value;
-  status("Procurando trailer dublado em HD...");
+  status("Procurando trailer dublado...");
   $("searchBtn").disabled = true;
   try {
     const result = await collectFresh(theme);
     const { fresh, foundAny, query } = result;
     if (fresh.length) {
       added.push(...fresh.map(v => ({ id: v.id, title: v.title, theme: cleanTheme(theme) })));
-      fresh.forEach(v => titles[v.id] = v.title);
+      fresh.forEach(v => { removed.delete(v.id); titles[v.id] = v.title; });
       save(); render();
       if (result.decadeStart) {
         status("Entraram " + fresh.length + " trailers dos anos " + String(result.decadeStart).slice(2) +
@@ -639,10 +723,10 @@ $("searchBtn").onclick = async () => {
       }
     } else if (result.decadeStart) {
       status("Procurei " + result.tried + " filmes dos anos " + String(result.decadeStart).slice(2) +
-        " e nenhum trailer novo dublado em HD passou na conferência de época e qualidade. " +
-        "Prefiro trazer menos do que trazer errado. Toca de novo que continuo a lista de filmes.");
+        " e nenhum trailer dublado passou na conferência de época. HD não é mais exigido. " +
+        "Toca de novo que continuo a lista de filmes, ou toca em Liberar removidos para recomeçar do início.");
     } else if (foundAny) {
-      status("Cavei várias páginas e só vieram filmes que já estão na fila ou que você já tirou. Toca de novo que continuo de onde parei, ou tenta outro tema.");
+      status("Cavei várias páginas e só vieram filmes que já estão na fila ou bloqueados no 🚫. Toca de novo que continuo de onde parei, ou tenta outro tema.");
     } else {
       status("Não consegui buscar por aqui agora. <a href='#' id='openSearch'>Abrir esta busca no app do YouTube</a>.");
       const link = $("openSearch");
@@ -665,12 +749,6 @@ $("pasteBtn").onclick = () => {
   $("paste").value = "";
   save(); render(); loadTitles();
   status("Trailer adicionado.");
-};
-
-$("resetBtn").onclick = () => {
-  added = []; removed = new Set(); removedKeys = new Set(); searchDepth = {};
-  save(); render(); loadTitles();
-  status("Lista restaurada.");
 };
 
 async function loadTitles() {
