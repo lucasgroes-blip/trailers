@@ -88,14 +88,19 @@
     <p class="small">Liberar removidos esquece os filmes bloqueados e recomeça as buscas do início, mantendo a fila atual. Zerar tudo apaga fila, bloqueios e buscas.</p>
     <ul id="list"></ul>
   </section>
-  <p class="small" style="text-align:center;margin-top:18px">Versão 8 · só entra com dublado no título</p>
+  <p class="small" style="text-align:center;margin-top:18px">Versão 9 · lista inicial corrigida</p>
 </main>
 
 <script>
-const BASE_IDS = ["AkglAvSTsLg","WpO5V0FyByc","yL65RwsVjA8","ctAiPFTNS9g","Hil8YwE-lc8","OsyVeiW3CZ8","o7GYCOOS1pc","SJjg4ZTkCzk","S8GVQ0Sihxw","29WsOKKJka0","hkNREfPLWAk","FT6yZKrgQ-0","8VN_l57QWyQ","-l8jaZWYkQ0","VSAxskGAtxo","cDNkh5WybZo","_IpFc7KhvHc","1SEO0ZjKQw0","fVzGB_woVCA","1atfXzR5Ft8","5ZWbvfzC4Bc","cEq8HUO6yr8"];
-const BAD_VERSION_IDS = new Set(["S2_aWPGZwhs"]);
+const BASE_IDS = ["AkglAvSTsLg","WpO5V0FyByc","yL65RwsVjA8","ctAiPFTNS9g","Hil8YwE-lc8","OsyVeiW3CZ8","o7GYCOOS1pc","SJjg4ZTkCzk","ODanPYf1VLI","29WsOKKJka0","hkNREfPLWAk","FT6yZKrgQ-0","5UVaA6SGRZA","-l8jaZWYkQ0","VSAxskGAtxo","cDNkh5WybZo","_IpFc7KhvHc","1SEO0ZjKQw0","fVzGB_woVCA","1atfXzR5Ft8","5ZWbvfzC4Bc","ikwHWX-ZWnc"];
+const BAD_VERSION_IDS = new Set(["S2_aWPGZwhs","8VN_l57QWyQ","S8GVQ0Sihxw","cEq8HUO6yr8"]);
+const BAD_TITLES = new Set(["the goonies trailer dublado"]);
+const BASE_TITLES = {
+  "5UVaA6SGRZA": "Guardiões da Galáxia: Volume 3 | Marvel Studios | Trailer Oficial Dublado",
+  "ODanPYf1VLI": "Up: Altas Aventuras | Trailer oficial dublado | 2009",
+  "ikwHWX-ZWnc": "POKÉMON Detetive Pikachu - Trailer Oficial Dublado #2"
+};
 const RESERVE = [
-  { id: "5UVaA6SGRZA", title: "Guardiões da Galáxia: Volume 3 | Marvel Studios | Trailer Oficial Dublado" },
   { id: "zC8Vc8rMOdk", title: "JURASSIC WORLD DOMÍNIO | Trailer Dublado Oficial (Universal Pictures) HD" },
   { id: "v82etEmcf7o", title: "Uncharted - Fora do Mapa | Trailer Oficial Dublado" },
   { id: "pjzOZCXs0oo", title: "Ghostbusters: Apocalipse de Gelo | Trailer Oficial Dublado" },
@@ -272,6 +277,7 @@ const store = {
 let added = store.get("trailers_added", []);
 let removed = new Set(store.get("trailers_removed", []));
 let titles = store.get("trailers_titles", {});
+Object.assign(titles, BASE_TITLES);
 let searchDepth = store.get("trailers_search_depth", {});
 let removedKeys = new Set(store.get("trailers_removed_keys", []));
 let baseOff = store.get("trailers_base_off", false);
@@ -310,7 +316,7 @@ function titleKey(title) {
 function isBadTitle(title) {
   const t = norm(title);
   const soLegendado = /\b(legendado|legendada)\b/.test(t) && !/(dublad|dublag)/.test(t);
-  return BAD_RE.test(t) || soLegendado || /\b(react|filme completo)\b/.test(t);
+  return BAD_TITLES.has(t) || BAD_RE.test(t) || soLegendado || /\b(react|filme completo)\b/.test(t);
 }
 
 // Versão 6, primeira abertura: recomeça as buscas do início da lista grande.
@@ -326,11 +332,12 @@ function allTrailers() {
   const out = [];
   if (!baseOff) {
     for (const id of BASE_IDS) {
-      if (!removed.has(id) && !seen.has(id)) { seen.add(id); out.push({ id, title: titles[id] || "" }); }
+      if (!removed.has(id) && !BAD_VERSION_IDS.has(id) && !seen.has(id)) { seen.add(id); out.push({ id, title: titles[id] || "" }); }
     }
   }
   for (const item of added) {
-    if (item && item.id && !removed.has(item.id) && !seen.has(item.id)) {
+    if (item && item.id && !removed.has(item.id) && !BAD_VERSION_IDS.has(item.id) &&
+        !BAD_TITLES.has(norm(item.title || titles[item.id] || "")) && !seen.has(item.id)) {
       seen.add(item.id);
       out.push({ id: item.id, title: item.title || titles[item.id] || "" });
     }
