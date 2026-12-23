@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131a">
+<title>Canal Trailers Dublados</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #10131a; color: #f2f4f8; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  .sub { color: #aeb6c6; margin: 0 0 18px; line-height: 1.45; }
+  button { font: inherit; border: 0; border-radius: 14px; padding: 15px 16px; cursor: pointer; font-weight: 700; }
+  button:active { transform: scale(.99); }
+  .big { width: 100%; font-size: 19px; padding: 19px 16px; background: #e62117; color: #fff; }
+  .row { display: flex; gap: 10px; margin-top: 10px; }
+  .row button { flex: 1; }
+  .secondary { background: #232936; color: #f2f4f8; }
+  .accent { background: #2f6fed; color: #fff; }
+  .card { background: #171c27; border: 1px solid #262e40; border-radius: 18px; padding: 16px; margin-top: 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 8px; }
+  .card p { color: #aeb6c6; line-height: 1.45; margin: 0 0 12px; }
+  input { width: 100%; font: inherit; padding: 14px; border-radius: 12px; border: 1px solid #333d55; background: #0d1017; color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .chip { padding: 9px 12px; border-radius: 999px; background: #232936; color: #dbe4f5; font-weight: 600; }
+  #status { min-height: 24px; color: #ffd479; line-height: 1.45; margin-top: 12px; }
+  #count { color: #aeb6c6; margin-top: 12px; }
+  ul { list-style: none; padding: 0; margin: 12px 0 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #232936; }
+  li span { flex: 1; line-height: 1.35; overflow-wrap: anywhere; }
+  .remove { padding: 8px 10px; border-radius: 10px; background: #2a2026; color: #ffb4ab; }
+  .small { font-size: 14px; color: #8f99ad; line-height: 1.5; }
+  a { color: #8db4ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 Canal Trailers Dublados</h1>
+  <p class="sub">Um botão embaralha a fila e abre no app do YouTube. Aí é só tocar no botão de transmitir para a TV.</p>
+
+  <button class="big" id="shuffleBtn">🔀 Embaralhar e assistir</button>
+  <div class="row">
+    <button class="secondary" id="copyBtn">Copiar link embaralhado</button>
+    <button class="secondary" id="reserveBtn">Adicionar da reserva</button>
+  </div>
+  <div id="count"></div>
+
+  <section class="card">
+    <h2>Buscar trailers novos</h2>
+    <p>Escreve o tema. A busca já pede trailer dublado, em HD e oficial, e corta legendado, react e filme completo.</p>
+    <input id="theme" type="text" placeholder="Ex.: anos 80, ficção científica, robôs" autocomplete="off">
+    <div class="chips">
+      <button class="chip" data-theme="anos 80">anos 80</button>
+      <button class="chip" data-theme="ficção científica">ficção científica</button>
+      <button class="chip" data-theme="aventura">aventura</button>
+      <button class="chip" data-theme="comédia">comédia</button>
+      <button class="chip" data-theme="fantasia">fantasia</button>
+      <button class="chip" data-theme="robôs">robôs</button>
+    </div>
+    <button class="accent" id="searchBtn" style="width:100%">🔎 Buscar e adicionar à lista</button>
+    <div id="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Colar um trailer seu</h2>
+    <p>Se você achar um trailer bom no YouTube, cola o link aqui.</p>
+    <input id="paste" type="text" placeholder="Cole o link do YouTube" autocomplete="off">
+    <div class="row">
+      <button class="secondary" id="pasteBtn">Adicionar este trailer</button>
+      <button class="secondary" id="resetBtn">Restaurar lista</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Na fila agora</h2>
+    <p class="small">O X tira o trailer da rotação. Fica salvo neste celular, neste navegador.</p>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+const BASE_IDS = ["AkglAvSTsLg","WpO5V0FyByc","yL65RwsVjA8","ctAiPFTNS9g","Hil8YwE-lc8","OsyVeiW3CZ8","o7GYCOOS1pc","SJjg4ZTkCzk","S8GVQ0Sihxw","29WsOKKJka0","hkNREfPLWAk","FT6yZKrgQ-0","8VN_l57QWyQ","-l8jaZWYkQ0","VSAxskGAtxo","cDNkh5WybZo","_IpFc7KhvHc","1SEO0ZjKQw0","fVzGB_woVCA","1atfXzR5Ft8","5ZWbvfzC4Bc","S2_aWPGZwhs","cEq8HUO6yr8"];
+const RESERVE = [
+  { id: "v82etEmcf7o", title: "Uncharted - Fora do Mapa | Trailer Oficial Dublado" },
+  { id: "pjzOZCXs0oo", title: "Ghostbusters: Apocalipse de Gelo | Trailer Oficial Dublado" },
+  { id: "TXPkr5HcvBs", title: "Sonic 3: O Filme | Trailer Oficial DUB" },
+  { id: "-6hA1BxpdRk", title: "Wonka | Trailer Dublado Oficial" },
+  { id: "4ej5yjOqBMI", title: "Dungeons & Dragons: Honra Entre Rebeldes | Trailer Oficial Dublado" },
+  { id: "DA3K6Xrx4HE", title: "Venom: A Última Rodada | Trailer Final Dublado" },
+  { id: "yzXz9r5EyxU", title: "Kung Fu Panda 4 | Trailer Oficial Dublado" },
+  { id: "iz6E_rU-Hnw", title: "Gato de Botas 2: O Último Pedido | Trailer Oficial Dublado" },
+  { id: "U8FRkDYNkk4", title: "Planeta dos Macacos: O Reinado | Trailer Dublado" },
+  { id: "mU_u4sGqDA8", title: "Godzilla e Kong: Supernova | Trailer Teaser Oficial Dublado" },
+  { id: "lfFV4MnfmKw", title: "Godzilla e Kong: O Novo Império | Trailer Dublado" },
+  { id: "yAZxx8t9zig", title: "Divertida Mente 2 | Trailer Oficial Dublado" }
+];
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+let added = store.get("trailers_added", []);
+let removed = new Set(store.get("trailers_removed", []));
+let titles = store.get("trailers_titles", {});
+
+const $ = id => document.getElementById(id);
+const status = msg => { $("status").innerHTML = msg; };
+
+function allTrailers() {
+  const seen = new Set();
+  const out = [];
+  for (const id of BASE_IDS) {
+    if (!removed.has(id) && !seen.has(id)) { seen.add(id); out.push({ id, title: titles[id] || "" }); }
+  }
+  for (const item of added) {
+    if (item && item.id && !removed.has(item.id) && !seen.has(item.id)) {
+      seen.add(item.id);
+      out.push({ id: item.id, title: item.title || titles[item.id] || "" });
+    }
+  }
+  return out;
+}
+
+function save() {
+  store.set("trailers_added", added);
+  store.set("trailers_removed", [...removed]);
+  store.set("trailers_titles", titles);
+}
+
+function render() {
+  const list = allTrailers();
+  const reserveLeft = RESERVE.filter(r => !list.some(t => t.id === r.id) && !removed.has(r.id)).length;
+  $("count").textContent = list.length + " trailers na fila. Reserva: " + reserveLeft + ".";
+  $("list").innerHTML = list.map(t =>
+    "<li><span>" + escapeHtml(t.title || ("Trailer " + t.id)) + "</span>" +
+    "<button class='remove' data-remove='" + t.id + "' aria-label='Tirar da lista'>✕</button></li>"
+  ).join("");
+  document.querySelectorAll("[data-remove]").forEach(btn => {
+    btn.onclick = () => { removed.add(btn.dataset.remove); save(); render(); };
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function shuffledIds() {
+  const ids = allTrailers().map(t => t.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+}
+
+function queueUrl() {
+  return "https://www.youtube.com/watch_videos?video_ids=" + shuffledIds().join(",");
+}
+
+function openInYouTubeApp(url) {
+  if (/Android/i.test(navigator.userAgent)) {
+    const intent = "intent://" + url.replace(/^https:\/\//, "") +
+      "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" +
+      encodeURIComponent(url) + ";end";
+    location.href = intent;
+  } else {
+    location.href = url;
+  }
+}
+
+$("shuffleBtn").onclick = () => {
+  if (!allTrailers().length) { status("A fila está vazia. Restaura a lista ou adiciona trailers."); return; }
+  openInYouTubeApp(queueUrl());
+};
+
+$("copyBtn").onclick = async () => {
+  const url = queueUrl();
+  try { await navigator.clipboard.writeText(url); status("Link embaralhado copiado."); }
+  catch { prompt("Copia o link:", url); }
+};
+
+$("reserveBtn").onclick = () => {
+  const current = new Set(allTrailers().map(t => t.id));
+  const next = RESERVE.filter(r => !current.has(r.id) && !removed.has(r.id)).slice(0, 4);
+  if (!next.length) { status("A reserva acabou. Usa a busca por tema."); return; }
+  added.push(...next);
+  next.forEach(r => titles[r.id] = r.title);
+  save(); render();
+  status("Entraram: " + next.map(r => escapeHtml(r.title.split("|")[0].trim())).join(", ") + ".");
+};
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.onclick = () => { $("theme").value = chip.dataset.theme; $("theme").focus(); };
+});
+
+function buildQuery(theme) {
+  let clean = theme.trim().replace(/^trailers?\s+(de|do|da|dos|das)\s+/i, "").replace(/^trailers?\s+/i, "");
+  if (!clean) clean = "aventura";
+  return clean + ' trailer dublado HD oficial -legendado -react -análise -crítica -"filme completo" -shorts';
+}
+
+function acceptable(title, seconds) {
+  const t = (title || "").toLowerCase();
+  if (!/(dublad|dub\b|pt-br|português|portugues)/.test(t)) return false;
+  if (/(legendad|react|análise|analise|crítica|critica|filme completo|shorts|#shorts)/.test(t)) return false;
+  if (seconds && (seconds < 40 || seconds > 420)) return false;
+  return true;
+}
+
+async function fetchJson(url, ms = 7000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function searchInvidious(query) {
+  const instances = await fetchJson("https://api.invidious.io/instances.json?sort_by=type,health", 8000);
+  const hosts = [];
+  for (const entry of instances) {
+    const info = Array.isArray(entry) ? entry[1] : entry;
+    const domain = Array.isArray(entry) ? entry[0] : (info.domain || "");
+    if (info && info.type === "https" && info.api && info.cors && domain) hosts.push(domain);
+  }
+  for (const host of hosts.slice(0, 6)) {
+    try {
+      const url = "https://" + host + "/api/v1/search?q=" + encodeURIComponent(query) +
+        "&type=video&features=hd&sort_by=relevance&region=BR&hl=pt-BR";
+      const data = await fetchJson(url, 7000);
+      const found = (Array.isArray(data) ? data : [])
+        .filter(v => v.type === "video" && v.videoId && acceptable(v.title, v.lengthSeconds))
+        .map(v => ({ id: v.videoId, title: v.title }));
+      if (found.length) return found;
+    } catch {}
+  }
+  return [];
+}
+
+async function searchPiped(query) {
+  const bases = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.yt"];
+  for (const base of bases) {
+    try {
+      const data = await fetchJson(base + "/search?q=" + encodeURIComponent(query) + "&filter=videos", 7000);
+      const items = data.items || [];
+      const found = items.map(v => {
+        const m = String(v.url || "").match(/[?&]v=([\w-]{11})/);
+        return m ? { id: m[1], title: v.title || "", seconds: v.duration } : null;
+      }).filter(v => v && acceptable(v.title, v.seconds))
+        .map(v => ({ id: v.id, title: v.title }));
+      if (found.length) return found;
+    } catch {}
+  }
+  return [];
+}
+
+$("searchBtn").onclick = async () => {
+  const query = buildQuery($("theme").value);
+  status("Procurando trailer dublado em HD...");
+  $("searchBtn").disabled = true;
+  try {
+    let found = await searchInvidious(query);
+    if (!found.length) found = await searchPiped(query);
+    const current = new Set(allTrailers().map(t => t.id));
+    const fresh = found.filter(v => !current.has(v.id) && !removed.has(v.id)).slice(0, 10);
+    if (fresh.length) {
+      added.push(...fresh);
+      fresh.forEach(v => titles[v.id] = v.title);
+      save(); render();
+      status("Entraram " + fresh.length + " trailers novos na fila. Agora embaralha e assiste.");
+    } else if (found.length) {
+      status("Achei trailers, mas eles já estavam na sua fila. Tenta outro tema.");
+    } else {
+      status("Não consegui buscar por aqui agora. <a href='#' id='openSearch'>Abrir esta busca no app do YouTube</a>.");
+      const link = $("openSearch");
+      if (link) link.onclick = e => {
+        e.preventDefault();
+        openInYouTubeApp("https://www.youtube.com/results?search_query=" + encodeURIComponent(query));
+      };
+    }
+  } finally { $("searchBtn").disabled = false; }
+};
+
+$("pasteBtn").onclick = () => {
+  const value = $("paste").value.trim();
+  const m = value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || value.match(/^([\w-]{11})$/);
+  if (!m) { status("Não reconheci esse link. Cola o link completo do vídeo."); return; }
+  const id = m[1];
+  removed.delete(id);
+  if (!allTrailers().some(t => t.id === id)) added.push({ id, title: "" });
+  $("paste").value = "";
+  save(); render(); loadTitles();
+  status("Trailer adicionado.");
+};
+
+$("resetBtn").onclick = () => {
+  added = []; removed = new Set();
+  save(); render(); loadTitles();
+  status("Lista restaurada.");
+};
+
+async function loadTitles() {
+  const missing = allTrailers().filter(t => !t.title).slice(0, 30);
+  await Promise.allSettled(missing.map(async t => {
+    try {
+      const data = await fetchJson("https://noembed.com/embed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + t.id), 6000);
+      if (data && data.title) titles[t.id] = data.title;
+    } catch {}
+  }));
+  save(); render();
+}
+
+render();
+loadTitles();
+</script>
+</body>
+</html>
